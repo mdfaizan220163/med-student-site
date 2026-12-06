@@ -7,13 +7,28 @@ export default function AnatomyPage() {
       <p className="mb-8 text-gray-600">
         Welcome to my anatomy section. Click a topic below to open the specific notes.
       </p>
-      
+
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        
-        {/* 1. Clavicle & Scapula Note */}
-        <a 
-          href="/anatomy/notes/clavicle-scapula.html" 
-          target="_blank" 
+        {/* Upper Limb Muscles */}
+        <a
+          href="/anatomy/notes/Upper%20Limb%20Muscles%20%E2%80%93%20Notes.html"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="block p-6 border border-gray-200 rounded-lg hover:shadow-lg transition bg-white"
+        >
+          <h2 className="text-xl font-semibold text-blue-600 mb-2">Upper Limb Muscles</h2>
+          <p className="text-sm text-gray-600">
+            Detailed study notes covering the muscles of the upper limb.
+          </p>
+          <span className="text-blue-500 text-sm font-medium mt-4 inline-block">
+            Open Notes &rarr;
+          </span>
+        </a>
+
+        {/* Clavicle & Scapula Note */}
+        <a
+          href="/anatomy/notes/clavicle-scapula.html"
+          target="_blank"
           rel="noopener noreferrer"
           className="block p-6 border border-gray-200 rounded-lg hover:shadow-lg transition bg-white"
         >
@@ -26,10 +41,10 @@ export default function AnatomyPage() {
           </span>
         </a>
 
-        {/* 2. Brachial Plexus Note */}
-        <a 
-          href="/anatomy/notes/brachial-plexus.html" 
-          target="_blank" 
+        {/* Brachial Plexus Note */}
+        <a
+          href="/anatomy/notes/brachial-plexus.html"
+          target="_blank"
           rel="noopener noreferrer"
           className="block p-6 border border-gray-200 rounded-lg hover:shadow-lg transition bg-white"
         >
@@ -42,7 +57,7 @@ export default function AnatomyPage() {
           </span>
         </a>
 
-        {/* 3. Upcoming Notes Placeholder */}
+        {/* Upcoming Notes Placeholder */}
         <div className="block p-6 border border-gray-200 border-dashed rounded-lg bg-gray-50 opacity-80">
           <h2 className="text-xl font-semibold text-gray-500 mb-2">More Notes Coming Soon...</h2>
           <p className="text-sm text-gray-500">
@@ -52,7 +67,6 @@ export default function AnatomyPage() {
             Coming Soon
           </span>
         </div>
-
       </div>
     </div>
   );
