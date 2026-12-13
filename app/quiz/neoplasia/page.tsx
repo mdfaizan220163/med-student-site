@@ -38,8 +38,8 @@ const questions = [
 export default function NeoplasiaQuizPage() {
   const [answers, setAnswers] = useState<(number | null)[]>(Array(questions.length).fill(null));
   const [submitted, setSubmitted] = useState(false);
-  const score = useMemo(
-    () => answers.reduce((total, answer, index) => total + (answer === questions[index].answer ? 1 : 0), 0),
+  const score: number = useMemo<number>(
+    () => answers.reduce<number>((total, answer, index) => total + (answer === questions[index].answer ? 1 : 0), 0),
     [answers],
   );
 
