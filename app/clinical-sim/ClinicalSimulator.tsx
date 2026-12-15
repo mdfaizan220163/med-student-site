@@ -70,7 +70,7 @@ const steps: Step[] = [
 
 const caseCards = [
   { icon: "🧒", tag: "PEDIATRICS", title: "Fever, rash & red eyes", subtitle: "A 5-year-old with persistent fever and mucocutaneous findings", level: "Intern", time: "8–12 min", active: true },
-  { icon: "❤️", tag: "CARDIOLOGY", title: "Chest pain in a young adult", subtitle: "Interpret symptoms, ECG clues and initial risk", level: "Coming soon", time: "—", active: false },
+  { icon: "❤️", tag: "CARDIOLOGY", title: "Chest pain & cardiac history", subtitle: "70+ history questions · build a differential diagnosis", level: "MBBS · Intermediate", time: "20–30 min", active: true },
   { icon: "🫁", tag: "RESPIRATORY", title: "Acute breathlessness", subtitle: "Approach hypoxia, examination and first-line tests", level: "Coming soon", time: "—", active: false },
 ];
 
@@ -162,7 +162,7 @@ export default function ClinicalSimulator() {
           <div className="case-grid">{filteredCases.map((item) => <article className={`case-card ${item.active ? "case-card-active" : "case-card-locked"}`} key={item.title}>
             <div className="case-art"><span>{item.icon}</span><small>{item.tag}</small></div>
             <div className="case-card-body"><div className="case-meta"><span>◈ {item.level}</span><span>◷ {item.time}</span></div><h3>{item.title}</h3><p>{item.subtitle}</p>
-              {item.active ? <button className="case-start" onClick={restartCase}>Start case <span>→</span></button> : <span className="coming-label">Coming soon</span>}
+              {item.active ? (item.tag === "CARDIOLOGY" ? <a className="case-start" href="/clinical-sim/cardiovascular">Start case <span>→</span></a> : <button className="case-start" onClick={restartCase}>Start case <span>→</span></button>) : <span className="coming-label">Coming soon</span>}
             </div>
           </article>)}</div>
         </section>
