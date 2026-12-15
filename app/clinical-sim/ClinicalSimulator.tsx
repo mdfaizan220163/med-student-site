@@ -124,6 +124,10 @@ export default function ClinicalSimulator() {
     setSelected(null);
     setAnswers([]);
     setFinished(false);
+    // Bring the interactive case into view when the learner presses Start case.
+    window.requestAnimationFrame(() => {
+      document.getElementById("active-case")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
   }
 
   return (
