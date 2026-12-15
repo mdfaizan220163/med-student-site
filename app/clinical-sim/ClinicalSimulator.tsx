@@ -124,10 +124,14 @@ export default function ClinicalSimulator() {
     setSelected(null);
     setAnswers([]);
     setFinished(false);
-    // Bring the interactive case into view when the learner presses Start case.
-    window.requestAnimationFrame(() => {
-      document.getElementById("active-case")?.scrollIntoView({ behavior: "smooth", block: "start" });
-    });
+
+    // On touch and mouse activation, scroll directly to the interactive case.
+    window.setTimeout(() => {
+      const target = document.getElementById("active-case");
+      if (!target) return;
+      const top = target.getBoundingClientRect().top + window.scrollY - 16;
+      window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+    }, 80);
   }
 
   return (
