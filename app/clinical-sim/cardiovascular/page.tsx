@@ -1,114 +1,242 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import "./cardiovascular.css";
 
-type Item = { section: string; question: string; answer: string; why: string };
+type Test = { id: string; name: string; group: string; result: string; };
+type Treatment = { id: string; name: string; group: string; note: string; correct?: boolean; };
 
-const history: Item[] = [
-  {section:"Opening & presenting complaint",question:"What brought you to the hospital today?",answer:"I have been getting a tight discomfort in the centre of my chest when I walk quickly.",why:"Start open-ended. Allow the patient to describe their concern in their own words before focused questions."},
-  {section:"Opening & presenting complaint",question:"When did you first notice this problem?",answer:"About six weeks ago.",why:"Establish onset and duration; a new or changing pattern may indicate acute coronary syndrome."},
-  {section:"Opening & presenting complaint",question:"Did it begin suddenly or gradually?",answer:"It came on gradually during walks and has happened repeatedly.",why:"Clarify onset and evolution. Recurrent exertional symptoms differ from abrupt severe pain."},
-  {section:"Opening & presenting complaint",question:"What were you doing when it first happened?",answer:"I was walking uphill to catch a bus.",why:"Exertional onset suggests increased myocardial oxygen demand as a possible trigger."},
-  {section:"Opening & presenting complaint",question:"Has the problem been getting worse?",answer:"It is fairly similar each time and has not started happening at rest.",why:"A stable pattern is important, but any crescendo pattern or rest pain needs urgent assessment."},
-  {section:"Chest pain — site & character",question:"Can you point with one finger to where you feel it?",answer:"It is behind the breastbone, in the centre of my chest.",why:"Retrosternal pressure is compatible with myocardial ischaemia; focal tenderness may suggest other causes."},
-  {section:"Chest pain — site & character",question:"Does the discomfort spread anywhere?",answer:"Sometimes it spreads to my left shoulder and inner arm.",why:"Radiation to the arm, shoulder, neck or jaw can support a cardiac cause."},
-  {section:"Chest pain — site & character",question:"How would you describe the sensation?",answer:"It feels like pressure or tightness, not a sharp pain.",why:"Patients may describe angina as pressure, heaviness, squeezing or tightness."},
-  {section:"Chest pain — site & character",question:"How severe is it from zero to ten?",answer:"Usually around five out of ten.",why:"Severity helps track change, but severity alone cannot rule in or rule out serious disease."},
-  {section:"Chest pain — timing & triggers",question:"How long does each episode last?",answer:"Usually three to five minutes.",why:"Brief exertional episodes relieved by rest are typical of stable angina; prolonged pain is concerning."},
-  {section:"Chest pain — timing & triggers",question:"How often does it happen?",answer:"Two or three times a week, usually when I walk briskly.",why:"Frequency and threshold help assess symptom burden and stability."},
-  {section:"Chest pain — timing & triggers",question:"Does physical activity bring it on?",answer:"Yes, especially walking uphill or climbing stairs.",why:"A reproducible exertional threshold is characteristic of angina."},
-  {section:"Chest pain — timing & triggers",question:"Does emotional stress trigger it?",answer:"Sometimes it happens when I am rushing or very stressed.",why:"Emotional stress can increase heart rate and blood pressure, raising myocardial oxygen demand."},
-  {section:"Chest pain — timing & triggers",question:"Does it occur after a heavy meal?",answer:"I have not noticed a consistent relationship with meals.",why:"Meal-related symptoms may suggest gastrointestinal causes, though they do not exclude cardiac disease."},
-  {section:"Chest pain — relieving factors",question:"What makes the discomfort go away?",answer:"If I stop walking and rest, it settles.",why:"Relief with rest supports stable angina."},
-  {section:"Chest pain — relieving factors",question:"How quickly does it settle after resting?",answer:"Usually within three to five minutes.",why:"Rapid relief with rest is a classic stable-angina pattern."},
-  {section:"Chest pain — relieving factors",question:"Have you tried any medicine for it?",answer:"No, I have not used any chest-pain medicine.",why:"Ask about prescribed or borrowed medicines and response; do not use response to nitrates as a diagnostic test."},
-  {section:"Chest pain — associated symptoms",question:"Do you become short of breath during an episode?",answer:"Yes, I feel slightly breathless when the tightness happens.",why:"Dyspnoea can be an anginal equivalent or accompany myocardial ischaemia."},
-  {section:"Chest pain — associated symptoms",question:"Do you sweat unusually during an episode?",answer:"No cold sweating.",why:"Diaphoresis can accompany acute coronary syndrome; its absence does not exclude it."},
-  {section:"Chest pain — associated symptoms",question:"Do you feel nauseated or vomit?",answer:"No.",why:"Nausea and vomiting may occur with myocardial ischaemia, particularly inferior-wall infarction."},
-  {section:"Chest pain — associated symptoms",question:"Do you feel dizzy or faint with the pain?",answer:"No dizziness or fainting.",why:"Syncope or presyncope may indicate arrhythmia or haemodynamic compromise."},
-  {section:"Chest pain — associated symptoms",question:"Have you noticed palpitations with it?",answer:"No racing or irregular heartbeat during the episodes.",why:"Palpitations may suggest a rhythm disturbance or another associated cardiac condition."},
-  {section:"Chest pain — associated symptoms",question:"Is the pain worse when you breathe deeply or cough?",answer:"No, breathing and coughing do not change it.",why:"Pleuritic pain suggests pleural, pulmonary or pericardial causes rather than typical angina."},
-  {section:"Chest pain — associated symptoms",question:"Does changing position affect the pain?",answer:"No, bending or lying down does not change it.",why:"Positional pain may occur in pericarditis, reflux or musculoskeletal conditions."},
-  {section:"Chest pain — associated symptoms",question:"Can you reproduce it by pressing on your chest?",answer:"No, pressing the chest does not reproduce it.",why:"Reproducible tenderness makes chest-wall pain more likely, but does not safely exclude cardiac disease."},
-  {section:"Breathlessness & heart failure symptoms",question:"Do you get breathless when walking on level ground?",answer:"I can walk about 400 metres before becoming breathless.",why:"Quantify functional limitation and document the activity threshold."},
-  {section:"Breathlessness & heart failure symptoms",question:"Can you climb one flight of stairs without stopping?",answer:"I can, but I need to slow down near the top.",why:"Functional capacity helps grade limitation; NYHA class is based on symptoms during activity."},
-  {section:"Breathlessness & heart failure symptoms",question:"Do you become breathless while dressing or doing light activities?",answer:"No, only with more strenuous activity.",why:"Breathlessness with ordinary activity or at rest suggests more severe limitation."},
-  {section:"Breathlessness & heart failure symptoms",question:"Do you ever wake at night gasping for breath?",answer:"No, I sleep through the night.",why:"Paroxysmal nocturnal dyspnoea is a symptom of pulmonary congestion in heart failure."},
-  {section:"Breathlessness & heart failure symptoms",question:"Do you need extra pillows to sleep comfortably?",answer:"No, one pillow is enough.",why:"Orthopnoea is breathlessness when lying flat and may indicate left-sided heart failure."},
-  {section:"Breathlessness & heart failure symptoms",question:"Have your ankles or legs become swollen?",answer:"No ankle swelling.",why:"Peripheral oedema may indicate right-sided heart failure or other systemic causes."},
-  {section:"Breathlessness & heart failure symptoms",question:"Have you gained weight rapidly over a few days?",answer:"No sudden weight gain.",why:"Rapid weight gain can reflect fluid retention."},
-  {section:"Breathlessness & heart failure symptoms",question:"Do you feel unusually tired compared with a few months ago?",answer:"I get tired sooner when walking, but otherwise manage daily tasks.",why:"Fatigue may reflect reduced cardiac output, anaemia or other systemic illness."},
-  {section:"Palpitations & syncope",question:"Do you ever notice your heart beating unusually fast?",answer:"No episodes of a racing heartbeat.",why:"Characterise palpitations by onset, offset, regularity, duration and associated symptoms."},
-  {section:"Palpitations & syncope",question:"Does your heartbeat ever feel irregular or like it skips beats?",answer:"Not that I have noticed.",why:"Irregularity may suggest ectopy or atrial fibrillation."},
-  {section:"Palpitations & syncope",question:"Have you ever lost consciousness completely?",answer:"No, I have never fainted.",why:"Syncope requires careful assessment for arrhythmia, structural heart disease and other causes."},
-  {section:"Palpitations & syncope",question:"Have you ever felt close to fainting?",answer:"No.",why:"Presyncope can be clinically important, especially during exertion."},
-  {section:"Palpitations & syncope",question:"If you had fainted, did it happen during exercise?",answer:"I have not fainted during exercise or at any other time.",why:"Exertional syncope is a cardiac red flag and needs urgent evaluation."},
-  {section:"Peripheral vascular symptoms",question:"Do you get pain in your calves when walking that improves with rest?",answer:"No calf pain on walking.",why:"This screens for intermittent claudication and peripheral arterial disease."},
-  {section:"Peripheral vascular symptoms",question:"Do your feet become unusually cold, pale or numb?",answer:"No.",why:"These symptoms can indicate impaired peripheral circulation."},
-  {section:"Peripheral vascular symptoms",question:"Have you noticed sudden weakness, facial drooping or difficulty speaking?",answer:"No previous episodes.",why:"Screen for possible transient ischaemic attack or stroke history."},
-  {section:"Past cardiovascular history",question:"Have you ever been diagnosed with high blood pressure?",answer:"Yes, hypertension was diagnosed four years ago.",why:"Hypertension is a major modifiable cardiovascular risk factor."},
-  {section:"Past cardiovascular history",question:"Have you been told you have high cholesterol?",answer:"Yes, my cholesterol was high at my last check-up.",why:"Dyslipidaemia contributes to atherosclerotic cardiovascular disease."},
-  {section:"Past cardiovascular history",question:"Have you ever had a heart attack or been diagnosed with angina before?",answer:"No previous diagnosis of coronary artery disease.",why:"Establish known atherosclerotic disease and previous events."},
-  {section:"Past cardiovascular history",question:"Have you ever had an ECG, echocardiogram or exercise test?",answer:"I had an ECG during a workplace check-up two years ago; I do not know the result.",why:"Previous cardiac tests and results help establish baseline status."},
-  {section:"Past cardiovascular history",question:"Have you ever had a heart procedure, stent or bypass operation?",answer:"No.",why:"Ask about PCI, CABG, valve surgery, pacemakers and other interventions."},
-  {section:"Past cardiovascular history",question:"Have you ever had rheumatic fever or a heart-valve problem?",answer:"No known history.",why:"Rheumatic disease can cause chronic valvular pathology."},
-  {section:"Past cardiovascular history",question:"Do you have diabetes or high blood sugar?",answer:"I was told I do not have diabetes.",why:"Diabetes substantially increases cardiovascular risk."},
-  {section:"Past cardiovascular history",question:"Do you have kidney disease or thyroid disease?",answer:"No known kidney or thyroid disease.",why:"Renal and thyroid disorders can affect cardiovascular risk, rhythm and fluid balance."},
-  {section:"Medication & allergy history",question:"Which medicines do you take regularly?",answer:"Amlodipine 5 mg once daily for blood pressure.",why:"Record drug name, dose, route, frequency, adherence and indication."},
-  {section:"Medication & allergy history",question:"Do you miss doses or have difficulty taking your medicines?",answer:"I sometimes forget my tablet once or twice a week.",why:"Adherence affects blood-pressure control and treatment decisions."},
-  {section:"Medication & allergy history",question:"Do you take aspirin, anticoagulants or cholesterol-lowering medicines?",answer:"No.",why:"Clarify antiplatelets, anticoagulants and statins; do not assume they are indicated without assessment."},
-  {section:"Medication & allergy history",question:"Do you use any over-the-counter medicines or supplements?",answer:"Occasionally I take ibuprofen for back pain.",why:"NSAIDs may worsen blood pressure, fluid retention and cardiovascular risk."},
-  {section:"Medication & allergy history",question:"Do you have any medicine allergies?",answer:"No known drug allergies.",why:"Document the reaction as well as the suspected medicine."},
-  {section:"Family history",question:"Has anyone in your close family had a heart attack or angina?",answer:"My father had a heart attack at age 54.",why:"Premature coronary disease in a first-degree male relative before 55 increases risk."},
-  {section:"Family history",question:"Has anyone in your family died suddenly at a young age?",answer:"No known sudden unexplained deaths.",why:"Ask about sudden cardiac death, cardiomyopathy and inherited arrhythmia syndromes."},
-  {section:"Family history",question:"Is there a family history of stroke, diabetes or high cholesterol?",answer:"My mother has type 2 diabetes and high cholesterol.",why:"Family history helps identify inherited and shared cardiometabolic risk."},
-  {section:"Social history & risk factors",question:"Do you smoke cigarettes or use tobacco?",answer:"I smoke about 10 cigarettes a day and have done so for 25 years.",why:"Estimate pack-years: packs per day multiplied by years. This history is approximately 12.5 pack-years."},
-  {section:"Social history & risk factors",question:"Do you drink alcohol?",answer:"I drink two or three beers on some weekends.",why:"Quantify standard units, pattern and binge drinking rather than recording only yes or no."},
-  {section:"Social history & risk factors",question:"Do you use cocaine, stimulants or other recreational drugs?",answer:"No.",why:"Stimulants can provoke vasospasm, hypertension and arrhythmias."},
-  {section:"Social history & risk factors",question:"What kind of work do you do, and is it physically demanding?",answer:"I work at a desk for most of the day.",why:"Occupation and activity level help assess functional capacity and lifestyle."},
-  {section:"Social history & risk factors",question:"How often do you exercise?",answer:"I do very little planned exercise.",why:"Physical inactivity is a modifiable cardiovascular risk factor."},
-  {section:"Social history & risk factors",question:"Can you describe your usual diet?",answer:"I often eat takeaway food and salty snacks.",why:"Dietary pattern, salt intake and saturated fat are relevant to cardiovascular risk."},
-  {section:"Social history & risk factors",question:"How has your sleep been? Do you snore heavily?",answer:"I snore loudly, and my wife says I sometimes stop breathing briefly.",why:"This raises suspicion for obstructive sleep apnoea, which is associated with hypertension and cardiovascular disease."},
-  {section:"Social history & risk factors",question:"Has stress or mood affected your health recently?",answer:"Work has been stressful over the last year.",why:"Psychosocial factors can influence risk, symptoms and adherence."},
-  {section:"Patient perspective & safety",question:"What do you think might be causing the symptoms?",answer:"I am worried it may be my heart because my father had a heart attack.",why:"Explore the patient's ideas, concerns and expectations (ICE) to support shared decisions."},
-  {section:"Patient perspective & safety",question:"What are you most worried about?",answer:"I am afraid of having a heart attack.",why:"Address concerns clearly and explain the need to assess possible coronary disease."},
-  {section:"Patient perspective & safety",question:"Has the pain become severe, prolonged, or started occurring at rest today?",answer:"No. It has not happened at rest and I am pain-free now.",why:"This is a key safety screen. New rest pain, prolonged pain, crescendo symptoms, collapse or acute breathlessness require emergency assessment."},
-  {section:"Patient perspective & safety",question:"Is there anything else about your health that we have not discussed?",answer:"No other symptoms come to mind.",why:"Finish with an open invitation so the patient can add information not covered by the checklist."}
+const tests: Test[] = [
+  {id:"ecg",name:"12-lead ECG",group:"Cardiac assessment",result:"Sinus rhythm. No acute ST-segment elevation. Mild, non-specific ST-T changes."},
+  {id:"troponin",name:"High-sensitivity troponin",group:"Blood tests",result:"Within the reference range on serial testing; no significant rise or fall."},
+  {id:"cbc",name:"Full blood count",group:"Blood tests",result:"Haemoglobin 14.2 g/dL; white-cell and platelet counts within reference ranges."},
+  {id:"lipid",name:"Lipid profile",group:"Blood tests",result:"LDL cholesterol 4.1 mmol/L; HDL 1.0 mmol/L; triglycerides 2.0 mmol/L."},
+  {id:"renal",name:"Renal function & electrolytes",group:"Blood tests",result:"Creatinine and electrolytes within reference ranges."},
+  {id:"glucose",name:"Fasting glucose / HbA1c",group:"Blood tests",result:"HbA1c 5.6%; no laboratory evidence of diabetes."},
+  {id:"echo",name:"Transthoracic echocardiogram",group:"Cardiac imaging",result:"Preserved left ventricular ejection fraction; no significant valvular abnormality or regional wall-motion defect."},
+  {id:"stress",name:"Exercise stress test",group:"Functional testing",result:"Reproduces exertional chest discomfort with inducible horizontal ST depression. Requires cardiology interpretation."},
+  {id:"angiography",name:"CT coronary angiography",group:"Coronary imaging",result:"Atherosclerotic plaque with significant narrowing in the proximal left anterior descending coronary artery."},
+  {id:"cxr",name:"Chest X-ray",group:"Imaging",result:"No acute pulmonary abnormality; cardiac silhouette not enlarged."}
 ];
 
-const diagnoses = [
-  {id:"stable",label:"Stable angina due to coronary artery disease",correct:true,feedback:"Most likely: reproducible exertional retrosternal pressure, radiation to the left arm, short duration and relief with rest. Risk factors include hypertension, dyslipidaemia, smoking and premature coronary disease in his father. This is a provisional history-based diagnosis, not confirmation."},
-  {id:"acs",label:"Acute coronary syndrome / unstable angina",correct:false,feedback:"Always assess urgently for ACS when symptoms are new, worsening, prolonged or occur at rest. In this vignette the pattern is currently reproducible and unchanged, but history alone cannot safely exclude ACS."},
-  {id:"reflux",label:"Gastro-oesophageal reflux disease",correct:false,feedback:"Reflux can cause chest discomfort, but the exertional threshold, typical pressure and relief with rest make myocardial ischaemia more likely here."},
-  {id:"pericarditis",label:"Acute pericarditis",correct:false,feedback:"Pericarditis pain is often sharp, pleuritic and positional. This patient's symptoms are exertional and not affected by breathing or posture."}
+const treatments: Treatment[] = [
+  {id:"aspirin",name:"Antiplatelet therapy (aspirin, if appropriate)",group:"Risk reduction",note:"Consider after assessing contraindications, bleeding risk and the final coronary diagnosis.",correct:true},
+  {id:"statin",name:"High-intensity statin",group:"Risk reduction",note:"Indicated for established coronary atherosclerotic disease unless contraindicated.",correct:true},
+  {id:"smoking",name:"Smoking cessation support",group:"Lifestyle",note:"Offer behavioural support and evidence-based cessation treatment.",correct:true},
+  {id:"bp",name:"Review and optimise blood-pressure control",group:"Risk reduction",note:"Assess adherence, BP targets, renal function and the full medication list.",correct:true},
+  {id:"nitrate",name:"Short-acting nitrate for symptom relief, if appropriate",group:"Symptom control",note:"Teach safe use and check contraindications and interactions.",correct:true},
+  {id:"exercise",name:"Individualised exercise and cardiac rehabilitation advice",group:"Lifestyle",note:"Recommend activity appropriate to clinical assessment and specialist advice.",correct:true},
+  {id:"antibiotic",name:"Empirical oral antibiotic",group:"Not routinely indicated",note:"There is no evidence of a bacterial infection in this case.",correct:false},
+  {id:"steroid",name:"Systemic corticosteroid",group:"Not routinely indicated",note:"Corticosteroids do not treat stable coronary atherosclerotic disease.",correct:false}
 ];
+
+const historyGroups = [
+  {title:"Presenting complaint & chest pain",items:[
+    ["Tell me what brought you in today.","I get a tight feeling in the middle of my chest when I walk quickly."],
+    ["When did it first begin?","About six weeks ago."],
+    ["Did it start suddenly or gradually?","It came on gradually and has happened repeatedly."],
+    ["Where exactly do you feel it?","Behind the breastbone, in the centre of my chest."],
+    ["Does it spread anywhere?","Sometimes it spreads to my left shoulder and inner arm."],
+    ["How would you describe it?","It feels like pressure or tightness, not a sharp pain."],
+    ["How severe is it, from zero to ten?","Usually around five out of ten."],
+    ["How long does each episode last?","Usually three to five minutes."],
+    ["How often does it happen?","Two or three times a week, usually when I walk briskly."],
+    ["Does exertion bring it on?","Yes, especially walking uphill or climbing stairs."],
+    ["Does it occur at rest or wake you from sleep?","No, it has not happened at rest."],
+    ["What makes it go away?","If I stop walking and rest, it settles within a few minutes."],
+    ["Is it related to breathing, coughing or position?","No, breathing, coughing and changing position do not affect it."],
+    ["Can you reproduce it by pressing your chest?","No."]
+  ]},
+  {title:"Associated symptoms & heart failure screen",items:[
+    ["Do you become breathless during the chest discomfort?","Yes, slightly breathless when the tightness happens."],
+    ["Do you sweat, feel sick or vomit during an episode?","No cold sweats, nausea or vomiting."],
+    ["Do you feel dizzy or faint?","No."],
+    ["Have you noticed palpitations?","No racing or irregular heartbeat."],
+    ["Do you become breathless walking on level ground?","I can walk about 400 metres before becoming breathless."],
+    ["Can you climb one flight of stairs?","Yes, but I need to slow down near the top."],
+    ["Do you need extra pillows to sleep?","No, one pillow is enough."],
+    ["Do you wake at night gasping for breath?","No."],
+    ["Have your ankles or legs become swollen?","No ankle swelling."],
+    ["Have you gained weight rapidly?","No sudden weight gain."],
+    ["Are you more tired than usual?","I get tired sooner when walking."]
+  ]},
+  {title:"Palpitations, syncope & vascular symptoms",items:[
+    ["Does your heart ever race or beat irregularly?","No episodes of a racing or irregular heartbeat."],
+    ["Have you ever lost consciousness?","No, I have never fainted."],
+    ["Have you felt close to fainting, especially on exertion?","No."],
+    ["Do you get calf pain when walking that improves with rest?","No calf pain on walking."],
+    ["Do your feet become cold, pale or numb?","No."],
+    ["Have you ever had sudden weakness, facial drooping or speech difficulty?","No."]
+  ]},
+  {title:"Past medical & cardiovascular history",items:[
+    ["Have you been diagnosed with high blood pressure?","Yes, four years ago."],
+    ["Have you been told you have high cholesterol?","Yes, at my last check-up."],
+    ["Have you had angina, a heart attack or heart failure before?","No previous diagnosis of coronary artery disease or heart failure."],
+    ["Have you had rheumatic fever or a valve problem?","No known history."],
+    ["Have you had an ECG, echo or exercise test before?","I had an ECG at a workplace check-up two years ago; I do not know the result."],
+    ["Have you had a stent, bypass, pacemaker or heart surgery?","No."],
+    ["Do you have diabetes, kidney disease or thyroid disease?","No known diabetes, kidney or thyroid disease."],
+    ["Do you have any other chronic illnesses?","No other major chronic illnesses."]
+  ]},
+  {title:"Medication & allergy history",items:[
+    ["Which medicines do you take regularly?","Amlodipine 5 mg once daily for blood pressure."],
+    ["Do you ever miss doses?","I sometimes forget my tablet once or twice a week."],
+    ["Do you take aspirin, anticoagulants or cholesterol medicines?","No."],
+    ["Do you use over-the-counter medicines or supplements?","I occasionally take ibuprofen for back pain."],
+    ["Do you have any medicine allergies?","No known drug allergies."]
+  ]},
+  {title:"Family history",items:[
+    ["Has a close relative had a heart attack or angina?","My father had a heart attack at age 54."],
+    ["Has anyone in your family died suddenly at a young age?","No known sudden unexplained deaths."],
+    ["Is there a family history of stroke, diabetes or high cholesterol?","My mother has type 2 diabetes and high cholesterol."]
+  ]},
+  {title:"Social history & patient perspective",items:[
+    ["Do you smoke or use tobacco?","I smoke about 10 cigarettes a day and have done so for 25 years."],
+    ["Do you drink alcohol?","I drink two or three beers on some weekends."],
+    ["Do you use cocaine, stimulants or recreational drugs?","No."],
+    ["What is your occupation and activity level?","I work at a desk for most of the day and do little planned exercise."],
+    ["How would you describe your usual diet?","I often eat takeaway food and salty snacks."],
+    ["Do you snore heavily or stop breathing during sleep?","My wife says I snore loudly and sometimes stop breathing briefly."],
+    ["What do you think may be causing your symptoms?","I am worried it may be my heart because my father had a heart attack."],
+    ["What concerns you most?","I am afraid of having a heart attack."],
+    ["Has the pain become prolonged, severe or started at rest today?","No. I am pain-free now and it has not happened at rest."]
+  ]}
+];
+
+const exam = [
+  "Alert, comfortable at rest and speaking in full sentences.",
+  "Pulse 78/min, regular; blood pressure 146/88 mmHg in the right arm.",
+  "Respiratory rate 16/min; oxygen saturation 98% on room air; temperature 36.8°C.",
+  "Jugular venous pressure not elevated. No peripheral cyanosis or clubbing.",
+  "Apex beat not displaced. S1 and S2 heard; no obvious murmur or pericardial rub.",
+  "Lungs clear to auscultation; no basal crackles.",
+  "No peripheral pitting oedema. Peripheral pulses palpable and symmetrical."
+];
+
+const diagnosisOptions = [
+  {id:"stable",label:"Stable angina due to coronary artery disease",correct:true},
+  {id:"acs",label:"Acute coronary syndrome / unstable angina",correct:false},
+  {id:"reflux",label:"Gastro-oesophageal reflux disease",correct:false},
+  {id:"pericarditis",label:"Acute pericarditis",correct:false},
+  {id:"musculoskeletal",label:"Musculoskeletal chest-wall pain",correct:false}
+];
+
+const steps = ["Patient","Vitals","History","Examination","Investigations","Diagnosis","Treatment","Debrief"];
 
 export default function CardiovascularCase() {
-  const [index,setIndex]=useState(0);
-  const [revealed,setRevealed]=useState(false);
-  const [visited,setVisited]=useState<number[]>([]);
-  const [showDiagnosis,setShowDiagnosis]=useState(false);
-  const [diagnosis,setDiagnosis]=useState("");
-  const [showFeedback,setShowFeedback]=useState(false);
-  const item=history[index];
-  const sections=useMemo(()=>Array.from(new Set(history.map(x=>x.section))),[]);
-  const progress=Math.round((visited.length/history.length)*100);
-  const chosen=diagnoses.find(x=>x.id===diagnosis);
-  function reveal(){setRevealed(true);setVisited(v=>v.includes(index)?v:[...v,index]);}
-  function next(){if(index<history.length-1){setIndex(i=>i+1);setRevealed(false);}else{setShowDiagnosis(true);}}
-  function jumpToSection(section:string){const i=history.findIndex(x=>x.section===section);if(i>=0){setIndex(i);setRevealed(false);}}
-  return <main className="cv-page"><div className="cv-shell">
-    <header className="cv-top"><a href="/clinical-sim">← Clinical Hub</a><span>DR FAIZAN · CARDIOVASCULAR</span></header>
-    <section className="cv-intro"><div className="cv-kicker">INTERACTIVE HISTORY-TAKING SIMULATION</div><h1>Listen carefully.<br/><em>Think clinically.</em></h1><p>A 58-year-old man presents with chest discomfort. Take a structured cardiovascular history, uncover the findings one question at a time, then choose the most likely diagnosis.</p><div className="cv-metrics"><span><b>{history.length}</b> history questions</span><span><b>{sections.length}</b> sections</span><span><b>20–30</b> minutes</span></div></section>
-    <section className="cv-layout">
-      <aside className="cv-sidebar"><div className="cv-progress"><div><b>History progress</b><strong>{visited.length}/{history.length}</strong></div><div className="cv-track"><i style={{width:progress+"%"}}/></div><small>{progress}% explored</small></div><div className="cv-section-list"><b>HISTORY SECTIONS</b>{sections.map((s,i)=><button key={s} onClick={()=>jumpToSection(s)} className={item.section===s?"active":""}><span>{String(i+1).padStart(2,"0")}</span>{s}</button>)}</div></aside>
-      <section className="cv-interview"><div className="cv-interview-top"><span>HISTORY INTERVIEW</span><b>QUESTION {index+1} OF {history.length}</b></div><div className="cv-patient"><div className="cv-avatar">👨🏻</div><div><b>Patient · 58 years</b><span>Outpatient cardiology clinic</span></div><span className="cv-live">● PATIENT</span></div>
-        {!showDiagnosis?<><div className="cv-question-meta">{item.section.toUpperCase()}</div><h2>{item.question}</h2><p className="cv-instruction">Ask the patient this question. Reveal the response, interpret its clinical significance, then continue.</p>
-        {!revealed?<button className="cv-reveal" onClick={reveal}><span>🎙️</span><span><b>Ask patient & hear response</b><small>Reveal the patient's answer</small></span><i>→</i></button>:<div className="cv-answer"><div className="cv-answer-head"><span>🗣️ PATIENT RESPONSE</span><small>History obtained</small></div><p>“{item.answer}”</p><div className="cv-clinical-why"><b>WHY THIS MATTERS</b><p>{item.why}</p></div></div>}
-        <div className="cv-nav"><button disabled={index===0} onClick={()=>{setIndex(i=>i-1);setRevealed(false);}}>← Previous</button><button className="cv-next" disabled={!revealed} onClick={next}>{index===history.length-1?"Make diagnosis":"Next question"} →</button></div></>:<div className="cv-diagnosis"><div className="cv-question-meta">HISTORY-BASED CLINICAL REASONING</div><h2>What is your most likely diagnosis?</h2><p>Review the history you have collected. Select one provisional diagnosis and justify it using the pattern of symptoms and risk factors.</p>{diagnoses.map(d=><button key={d.id} className={"cv-diagnosis-choice "+(diagnosis===d.id?"picked":"")} onClick={()=>{setDiagnosis(d.id);setShowFeedback(false);}}>{d.label}<span>{diagnosis===d.id?"✓":"○"}</span></button>)}<button className="cv-next" disabled={!diagnosis} onClick={()=>setShowFeedback(true)}>Submit diagnosis →</button>{showFeedback&&chosen&&<div className={"cv-result "+(chosen.correct?"good":"review")}><b>{chosen.correct?"✓ Correct — provisional diagnosis":"Review the clinical pattern"}</b><p>{chosen.feedback}</p><h3>Next clinical step</h3><p>Perform focused cardiovascular examination, obtain a 12-lead ECG and assess urgently according to current chest-pain pathways. If symptoms are acute or concerning, emergency assessment and serial high-sensitivity troponin testing may be required. Do not label stable angina until acute coronary syndrome has been appropriately excluded.</p><button className="cv-restart" onClick={()=>{setIndex(0);setVisited([]);setRevealed(false);setShowDiagnosis(false);setDiagnosis("");setShowFeedback(false);}}>Restart history ↻</button></div>}</div>}
-      </section>
-    </section>
-    <footer className="cv-disclaimer">Educational case for MBBS clinical-skills practice. The vignette is fictional. History alone does not confirm coronary artery disease or exclude acute coronary syndrome. Follow local emergency and chest-pain protocols with clinical supervision.</footer>
-  </div></main>;
+  const [step,setStep] = useState(0);
+  const [asked,setAsked] = useState<string[]>([]);
+  const [activeGroup,setActiveGroup] = useState(0);
+  const [testsChosen,setTestsChosen] = useState<string[]>([]);
+  const [treatmentsChosen,setTreatmentsChosen] = useState<string[]>([]);
+  const [diagnosis,setDiagnosis] = useState("");
+  const [submitted,setSubmitted] = useState(false);
+  const [voiceOn,setVoiceOn] = useState(false);
+  const totalQuestions = historyGroups.reduce((n,g)=>n+g.items.length,0);
+  const progress = Math.round(((step + 1) / steps.length) * 100);
+  const selectedTests = tests.filter(t=>testsChosen.includes(t.id));
+  const selectedTreatments = treatments.filter(t=>treatmentsChosen.includes(t.id));
+  const correctTreatmentCount = selectedTreatments.filter(t=>t.correct).length;
+  const incorrectTreatmentCount = selectedTreatments.filter(t=>!t.correct).length;
+  const chosenDiagnosis = diagnosisOptions.find(d=>d.id===diagnosis);
+  const groupedTests = useMemo(()=>Array.from(new Set(tests.map(t=>t.group))),[]);
+
+  function speak(text:string) {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.rate = 0.94;
+    utterance.pitch = 1;
+    utterance.onend = () => setVoiceOn(false);
+    setVoiceOn(true);
+    window.speechSynthesis.speak(utterance);
+  }
+  function stopVoice() {
+    if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
+    setVoiceOn(false);
+  }
+  function toggleTest(id:string) { setTestsChosen(v=>v.includes(id)?v.filter(x=>x!==id):[...v,id]); }
+  function toggleTreatment(id:string) { setTreatmentsChosen(v=>v.includes(id)?v.filter(x=>x!==id):[...v,id]); }
+  function next() { stopVoice(); setStep(v=>Math.min(v+1,7)); window.scrollTo({top:0,behavior:"smooth"}); }
+  function back() { stopVoice(); setStep(v=>Math.max(v-1,0)); window.scrollTo({top:0,behavior:"smooth"}); }
+  function restart() { stopVoice(); setStep(0);setAsked([]);setTestsChosen([]);setTreatmentsChosen([]);setDiagnosis("");setSubmitted(false); }
+  const allQuestions = historyGroups.flatMap((g,gi)=>g.items.map((item,ii)=>({key:gi+"-"+ii,group:gi,question:item[0],answer:item[1]})));
+  const askedQuestions = allQuestions.filter(q=>asked.includes(q.key));
+
+  return <main className="cv-app">
+    <div className="cv-orb cv-orb-a"/><div className="cv-orb cv-orb-b"/>
+    <header className="cv-header"><Link href="/clinical-sim" className="cv-backlink">← Clinical Hub</Link><div className="cv-brand"><span className="cv-brand-mark">✚</span><span>DR FAIZAN <small>CLINICAL SIMULATION</small></span></div><div className="cv-header-tag">CARDIOLOGY · CASE 01</div></header>
+    <div className="cv-container">
+      <section className="cv-heading"><div className="cv-eyebrow">CLINICAL REASONING LAB <span/></div><h1>Cardiovascular <em>case room</em></h1><p>Take the role of the doctor. Gather the story, examine the patient, select investigations and build a management plan.</p></section>
+      <nav className="cv-stepper" aria-label="Case progress">{steps.map((s,i)=><button key={s} onClick={()=>{if(i<=step) setStep(i)}} className={i===step?"current":i<step?"done":""} disabled={i>step}><span>{i<step?"✓":String(i+1).padStart(2,"0")}</span><small>{s}</small></button>)}</nav>
+      <div className="cv-progress-line"><i style={{width:progress+"%"}}/></div>
+
+      {step===0 && <section className="cv-panel cv-patient-screen">
+        <div className="cv-panel-top"><div><div className="cv-eyebrow">01 / PATIENT ARRIVAL</div><h2>Meet your patient</h2></div><span className="cv-status">● NEW CASE</span></div>
+        <div className="cv-patient-grid"><div className="cv-patient-illustration"><div className="cv-heart-art">♡</div><span>SIMULATED PATIENT</span></div><div className="cv-patient-details"><div className="cv-person-label">PATIENT PROFILE</div><h3>Mr. Daniel Morgan</h3><div className="cv-facts"><span><small>AGE</small><b>58 years</b></span><span><small>SEX</small><b>Male</b></span><span><small>SETTING</small><b>Outpatient clinic</b></span></div><div className="cv-chief"><small>CHIEF COMPLAINT</small><b>Intermittent chest tightness on exertion for six weeks</b></div><p className="cv-narrative">“Doctor, I get a tight feeling in my chest when I walk quickly or climb a hill. It usually settles when I stop and rest.”</p><button className="cv-voice" onClick={()=>voiceOn?stopVoice():speak("Hello doctor. My name is Daniel Morgan. I am 58 years old. I have been getting a tight feeling in the middle of my chest when I walk quickly. It has been happening for about six weeks and settles when I rest.")}>{voiceOn?"■ Stop narration":"◖ Listen to patient"}</button></div></div>
+        <div className="cv-callout"><b>Your task</b><span>Take a focused cardiovascular history. The patient will answer the questions you choose. You can ask them in any order.</span></div>
+        <div className="cv-footer"><span>Estimated time · 20–30 min</span><button className="cv-primary" onClick={next}>Enter patient room <b>→</b></button></div>
+      </section>}
+
+      {step===1 && <section className="cv-panel">
+        <div className="cv-panel-top"><div><div className="cv-eyebrow">02 / INITIAL ASSESSMENT</div><h2>Patient observations</h2></div><span className="cv-status">● TRIAGE COMPLETE</span></div>
+        <p className="cv-lead">The nurse has recorded the following observations before your consultation.</p>
+        <div className="cv-vitals-grid">{[["♥","Heart rate","78","bpm"],["⌁","Blood pressure","146/88","mmHg"],["◌","Respiratory rate","16","/min"],["◉","Oxygen saturation","98","% · room air"],["℃","Temperature","36.8","°C"],["◷","Pain score","0","/10 · at rest"]].map(v=><div className="cv-vital" key={v[1]}><span>{v[0]}</span><small>{v[1]}</small><b>{v[2]} <i>{v[3]}</i></b></div>)}</div>
+        <div className="cv-callout"><b>Clinical note</b><span>He is currently pain-free and haemodynamically stable. A normal resting observation set does not exclude coronary disease.</span></div>
+        <div className="cv-footer"><button className="cv-secondary" onClick={back}>← Back</button><button className="cv-primary" onClick={next}>Take history <b>→</b></button></div>
+      </section>}
+
+      {step===2 && <section className="cv-panel">
+        <div className="cv-panel-top"><div><div className="cv-eyebrow">03 / HISTORY TAKING</div><h2>Ask the patient</h2></div><span className="cv-count">{asked.length} / {totalQuestions} asked</span></div>
+        <p className="cv-lead">Choose questions in any order. Each answer is added to your consultation notes. Select a question to hear or read the patient's response.</p>
+        <div className="cv-history-layout"><aside className="cv-history-nav"><b>HISTORY SECTIONS</b>{historyGroups.map((g,i)=><button key={g.title} className={activeGroup===i?"active":""} onClick={()=>setActiveGroup(i)}><span>{g.title}</span><small>{g.items.filter((_,ii)=>asked.includes(i+"-"+ii)).length}/{g.items.length}</small></button>)}</aside>
+          <div className="cv-question-area"><div className="cv-group-title"><span>QUESTION BANK</span><b>{historyGroups[activeGroup].title}</b></div>{historyGroups[activeGroup].items.map((item,ii)=>{const key=activeGroup+"-"+ii;const isAsked=asked.includes(key);return <div className={"cv-question "+(isAsked?"asked":"")} key={key}><button onClick={()=>setAsked(v=>v.includes(key)?v:[...v,key])}><span className="cv-q-mark">{isAsked?"✓":"＋"}</span><span>{item[0]}</span><small>{isAsked?"ANSWERED":"ASK PATIENT"}</small></button>{isAsked&&<div className="cv-patient-answer"><p>{item[1]}</p><button onClick={()=>speak(item[1])}>◖ Play answer</button></div>}</div>})}</div></div>
+        <div className="cv-notes"><div><b>Consultation notes</b><small>{askedQuestions.length} answers collected</small></div>{askedQuestions.length?askedQuestions.map(q=><p key={q.key}><b>{q.question}</b><span>{q.answer}</span></p>):<p className="cv-empty">Your patient's answers will appear here as you ask questions.</p>}</div>
+        <div className="cv-footer"><button className="cv-secondary" onClick={back}>← Back</button><button className="cv-primary" onClick={next}>Finish history & examine <b>→</b></button></div>
+      </section>}
+
+      {step===3 && <section className="cv-panel">
+        <div className="cv-panel-top"><div><div className="cv-eyebrow">04 / CLINICAL EXAMINATION</div><h2>Examine the patient</h2></div><span className="cv-status">● EXAM FINDINGS</span></div>
+        <p className="cv-lead">You perform a focused cardiovascular examination. Review each finding and consider what it means.</p>
+        <div className="cv-exam-grid">{exam.map((e,i)=><div className="cv-exam-item" key={e}><span>{String(i+1).padStart(2,"0")}</span><p>{e}</p></div>)}</div>
+        <div className="cv-clinical-thought"><b>Think clinically</b><p>The patient has no signs of decompensated heart failure on this examination. A normal examination between episodes does not rule out stable angina.</p></div>
+        <div className="cv-footer"><button className="cv-secondary" onClick={back}>← Back</button><button className="cv-primary" onClick={next}>Choose investigations <b>→</b></button></div>
+      </section>}
+
+      {step===4 && <section className="cv-panel">
+        <div className="cv-panel-top"><div><div className="cv-eyebrow">05 / DIAGNOSTIC WORKUP</div><h2>Choose your investigations</h2></div><span className="cv-count">{testsChosen.length} selected</span></div>
+        <p className="cv-lead">Select the tests you consider appropriate. Add them to your order tray, then review the simulated results.</p>
+        <div className="cv-tray"><div><small>INVESTIGATION ORDER TRAY</small><b>{testsChosen.length?testsChosen.length+" tests selected":"No tests selected yet"}</b></div><div className="cv-tray-pills">{selectedTests.length?selectedTests.map(t=><span key={t.id}>{t.name}</span>):<i>＋</i>}</div></div>
+        {groupedTests.map(group=><div className="cv-test-group" key={group}><h3>{group}</h3>{tests.filter(t=>t.group===group).map(t=><div className="cv-select-row" key={t.id}><div><b>{t.name}</b><small>{t.group}</small></div><button className={testsChosen.includes(t.id)?"selected":""} onClick={()=>toggleTest(t.id)}>{testsChosen.includes(t.id)?"✓ Added":"＋ Add to tray"}</button></div>)}</div>)}
+        <div className="cv-footer"><button className="cv-secondary" onClick={back}>← Back</button><button className="cv-primary" onClick={next}>Review results & diagnose <b>→</b></button></div>
+      </section>}
+
+      {step===5 && <section className="cv-panel">
+        <div className="cv-panel-top"><div><div className="cv-eyebrow">06 / CLINICAL IMPRESSION</div><h2>What is your diagnosis?</h2></div><span className="cv-status">● YOUR DECISION</span></div>
+        <div className="cv-result-summary"><b>Available investigation results</b>{selectedTests.length?selectedTests.map(t=><p key={t.id}><strong>{t.name}</strong><span>{t.result}</span></p>):<p>No investigations were ordered. You may proceed, but consider whether further testing is needed before reaching a conclusion.</p>}</div>
+        <p className="cv-lead">Based on the history, examination and available results, select the single most likely working diagnosis.</p>
+        <div className="cv-diagnosis-list">{diagnosisOptions.map(d=><button key={d.id} onClick={()=>{setDiagnosis(d.id);setSubmitted(false)}} className={diagnosis===d.id?"picked":""}><span className="cv-radio">{diagnosis===d.id?"●":"○"}</span>{d.label}</button>)}</div>
+        <div className="cv-footer"><button className="cv-secondary" onClick={back}>← Back</button><button className="cv-primary" disabled={!diagnosis} onClick={()=>{setSubmitted(true);next()}}>Submit diagnosis <b>→</b></button></div>
+      </section>}
+
+      {step===6 && <section className="cv-panel">
+        <div className="cv-panel-top"><div><div className="cv-eyebrow">07 / MANAGEMENT PLAN</div><h2>Choose your treatment plan</h2></div><span className="cv-count">{treatmentsChosen.length} selected</span></div>
+        <p className="cv-lead">Build a safe initial plan. Select appropriate risk-reduction and symptom-control measures. Consider contraindications and the need for specialist review.</p>
+        <div className="cv-tray"><div><small>MANAGEMENT TRAY</small><b>{treatmentsChosen.length? treatmentsChosen.length+" actions selected":"No actions selected yet"}</b></div><div className="cv-tray-pills">{selectedTreatments.length?selectedTreatments.map(t=><span key={t.id}>{t.name}</span>):<i>＋</i>}</div></div>
+        {Array.from(new Set(treatments.map(t=>t.group))).map(group=><div className="cv-test-group" key={group}><h3>{group}</h3>{treatments.filter(t=>t.group===group).map(t=><div className="cv-select-row" key={t.id}><div><b>{t.name}</b><small>{t.note}</small></div><button className={treatmentsChosen.includes(t.id)?"selected":""} onClick={()=>toggleTreatment(t.id)}>{treatmentsChosen.includes(t.id)?"✓ Added":"＋ Add to tray"}</button></div>)}</div>)}
+        <div className="cv-footer"><button className="cv-secondary" onClick={back}>← Back</button><button className="cv-primary" onClick={next}>Complete case <b>→</b></button></div>
+      </section>}
+
+      {step===7 && <section className="cv-panel cv-debrief">
+        <div className="cv-finish-icon">✓</div><div className="cv-eyebrow">08 / CASE DEBRIEF</div><h2>Case completed</h2><p className="cv-lead">Review your clinical reasoning and the important learning points from this case.</p>
+        <div className="cv-score-cards"><div><b>{asked.length}/{totalQuestions}</b><small>History questions asked</small></div><div><b>{testsChosen.length}</b><small>Investigations ordered</small></div><div><b>{correctTreatmentCount}/{selectedTreatments.length||0}</b><small>Appropriate treatments selected</small></div></div>
+        <div className={"cv-diagnosis-feedback "+(chosenDiagnosis?.correct?"good":"review")}><b>{chosenDiagnosis?.correct?"✓ Correct working diagnosis":"Review the working diagnosis"}</b><p>The most likely diagnosis is <strong>stable angina due to coronary artery disease</strong>. The reproducible exertional retrosternal pressure, radiation to the left arm, short duration and relief with rest support myocardial ischaemia. Risk factors include hypertension, dyslipidaemia, smoking and premature coronary disease in his father.</p></div>
+        <div className="cv-learning"><h3>Clinical reasoning pearls</h3><ul><li>Characterise chest pain carefully: onset, site, character, radiation, associated symptoms, timing, triggers and relieving factors.</li><li>Ask about red flags: pain at rest, prolonged or crescendo pain, syncope, acute breathlessness and haemodynamic instability.</li><li>Assess cardiovascular risk factors and previous vascular disease.</li><li>A resting ECG and normal troponin do not independently exclude stable coronary disease or all acute coronary syndromes.</li><li>Investigations and treatment must be individualised and interpreted with clinical supervision and local guidance.</li></ul></div>
+        <div className="cv-treatment-review"><h3>Your treatment selections</h3>{selectedTreatments.length?selectedTreatments.map(t=><p key={t.id}><b>{t.correct?"✓":"!"} {t.name}</b><span>{t.note}</span></p>):<p>No treatments were selected.</p>}</div>
+        <div className="cv-footer"><button className="cv-secondary" onClick={restart}>↻ Restart case</button><Link className="cv-primary" href="/clinical-sim">Return to clinical hub →</Link></div>
+      </section>}
+      <footer className="cv-disclaimer">Educational simulation for medical learning. This fictional case does not replace real-patient assessment, clinical supervision or current local guidelines. Suspected acute coronary syndrome requires urgent clinical assessment.</footer>
+    </div>
+  </main>;
 }
