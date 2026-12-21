@@ -112,8 +112,9 @@ export default function VlogsPage() {
           <div className="p-6 md:p-8">
             <p className="text-sm font-semibold uppercase tracking-wide text-blue-600 mb-2">Latest Vlog</p>
             <h2 className="text-2xl md:text-3xl font-extrabold text-gray-900">
-              A Short from My Medical Student Journey 🩺
+              Acute Inflammation: The Protective Immune Response 🧬
             </h2>
+            <h3 className="text-lg font-bold text-gray-900 mt-5 mb-2">About this video</h3>
             <p className="text-gray-600 mt-3">
               Welcome to the first video in our <strong>Robbins Pathology Series</strong>! We begin with <strong>acute inflammation</strong>—a protective response that helps the body fight infections and respond to tissue injury. In this video, we follow the inflammatory process step by step: resident macrophages and mast cells release mediators, vasodilation and increased vascular permeability allow protein-rich exudate to form, and neutrophils move from the bloodstream into injured tissue through margination, diapedesis and chemotaxis. Finally, neutrophils eliminate invading microorganisms through phagocytosis. Learn the key events of acute inflammation in a simple, student-friendly way.
             </p>
