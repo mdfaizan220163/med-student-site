@@ -115,7 +115,7 @@ export default function VlogsPage() {
               A Short from My Medical Student Journey 🩺
             </h2>
             <p className="text-gray-600 mt-3">
-              Watch the latest video from my YouTube channel.
+              We are starting the <strong>Robbins Pathology Series</strong>! We will work through the fundamental concepts of pathology, including the causes and mechanisms of disease, morphological changes, and their clinical significance. The goal is to make complex topics easier to understand through clear explanations and exam-focused discussions. Join me as we learn pathology, one topic at a time.
             </p>
             <a
               href="https://youtube.com/shorts/ApWcGE2pVIo"
