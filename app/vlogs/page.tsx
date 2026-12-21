@@ -97,6 +97,37 @@ export default function VlogsPage() {
           </div>
         </article>
 
+        {/* Newly added YouTube Short */}
+        <article className="bg-white rounded-3xl shadow-xl overflow-hidden border border-gray-100 mb-12">
+          <div className="bg-gray-950 w-full flex justify-center py-6 md:py-10">
+            <iframe
+              className="w-full max-w-[360px] aspect-[9/16] rounded-xl shadow-2xl border border-gray-800"
+              src="https://www.youtube.com/embed/ApWcGE2pVIo"
+              title="Latest Vlog | Medical Student Journey"
+              frameBorder="0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowFullScreen
+            ></iframe>
+          </div>
+          <div className="p-6 md:p-8">
+            <p className="text-sm font-semibold uppercase tracking-wide text-blue-600 mb-2">Latest Vlog</p>
+            <h2 className="text-2xl md:text-3xl font-extrabold text-gray-900">
+              A Short from My Medical Student Journey 🩺
+            </h2>
+            <p className="text-gray-600 mt-3">
+              Watch the latest video from my YouTube channel.
+            </p>
+            <a
+              href="https://youtube.com/shorts/ApWcGE2pVIo"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex mt-5 px-6 py-3 bg-red-600 text-white rounded-xl font-bold hover:bg-red-700 transition-colors"
+            >
+              ▶ Watch on YouTube
+            </a>
+          </div>
+        </article>
+
         {/* Coming Soon Section */}
         <div className="text-center p-8 bg-white rounded-2xl border border-gray-200 shadow-sm">
           <p className="text-gray-500 font-medium">
