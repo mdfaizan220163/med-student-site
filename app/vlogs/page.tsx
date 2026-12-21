@@ -115,7 +115,7 @@ export default function VlogsPage() {
               A Short from My Medical Student Journey 🩺
             </h2>
             <p className="text-gray-600 mt-3">
-              We are starting the <strong>Robbins Pathology Series</strong>! We will work through the fundamental concepts of pathology, including the causes and mechanisms of disease, morphological changes, and their clinical significance. The goal is to make complex topics easier to understand through clear explanations and exam-focused discussions. Join me as we learn pathology, one topic at a time.
+              Welcome to the first video in our <strong>Robbins Pathology Series</strong>! We begin with <strong>acute inflammation</strong>—a protective response that helps the body fight infections and respond to tissue injury. In this video, we follow the inflammatory process step by step: resident macrophages and mast cells release mediators, vasodilation and increased vascular permeability allow protein-rich exudate to form, and neutrophils move from the bloodstream into injured tissue through margination, diapedesis and chemotaxis. Finally, neutrophils eliminate invading microorganisms through phagocytosis. Learn the key events of acute inflammation in a simple, student-friendly way.
             </p>
             <a
               href="https://youtube.com/shorts/ApWcGE2pVIo"
