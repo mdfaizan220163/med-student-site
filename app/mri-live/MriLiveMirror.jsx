@@ -270,14 +270,41 @@ export default function AnatomyMirror() {
         const fm = local ? localPaths[1] : FACE_MODEL;
         if (!local) setStatus('Using hosted tracking files…');
         const fs = await T(FilesetResolver.forVisionTasks(wasm), 30000, 'Loading engine');
+        // Download model files explicitly with abortable timeouts. This avoids
+        // MediaPipe silently waiting forever inside modelAssetPath network loading.
+        const downloadModel = async (url, label) => {
+          setStatus('Downloading ' + label + '…');
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 45000);
+          try {
+            const response = await fetch(url, { signal: controller.signal, cache: 'force-cache' });
+            if (!response.ok) throw new Error(label + ' download failed (HTTP ' + response.status + ')');
+            const bytes = await response.arrayBuffer();
+            if (!bytes.byteLength) throw new Error(label + ' download returned an empty file');
+            return new Uint8Array(bytes);
+          } catch (err) {
+            if (err && err.name === 'AbortError') throw new Error(label + ' download timed out after 45 seconds. Check your connection or use a different network.');
+            throw err;
+          } finally {
+            clearTimeout(timer);
+          }
+        };
+        const handBytes = await downloadModel(hm, 'hand model');
+        const faceBytes = await downloadModel(fm, 'face model');
         const make = async (delegate) => {
-          setStatus('Loading hand model…');
-          const h = await T(HandLandmarker.createFromOptions(fs, { baseOptions: { modelAssetPath: hm, delegate }, runningMode: 'VIDEO', numHands: 2 }), 40000, 'Hand model');
-          setStatus('Loading face model…');
-          const f = await T(FaceLandmarker.createFromOptions(fs, { baseOptions: { modelAssetPath: fm, delegate }, runningMode: 'VIDEO', numFaces: 1 }), 40000, 'Face model');
+          setStatus('Initializing hand tracker (' + delegate + ')…');
+          const h = await T(HandLandmarker.createFromOptions(fs, { baseOptions: { modelAssetBuffer: handBytes, delegate }, runningMode: 'VIDEO', numHands: 2 }), 30000, 'Hand tracker initialization');
+          setStatus('Initializing face tracker (' + delegate + ')…');
+          const f = await T(FaceLandmarker.createFromOptions(fs, { baseOptions: { modelAssetBuffer: faceBytes, delegate }, runningMode: 'VIDEO', numFaces: 1 }), 30000, 'Face tracker initialization');
           return [h, f];
         };
-        try { [hand, face] = await make('GPU'); } catch (e1) { setStatus('Retrying in compatibility mode…'); [hand, face] = await make('CPU'); }
+        try {
+          [hand, face] = await make('GPU');
+        } catch (gpuError) {
+          if (hand) { hand.close(); hand = null; }
+          setStatus('GPU unavailable; retrying CPU mode…');
+          [hand, face] = await make('CPU');
+        }
         if (!alive) return;
         setStatus(''); loop();
       } catch (e) {
@@ -300,7 +327,7 @@ export default function AnatomyMirror() {
   return (
     <section style={{ ...card, maxWidth: 1100, margin: '0 auto' }}>
       <h2 style={{ margin: '0 0 4px' }}>Anatomy Mirror</h2>
-      <p style={{ margin: '0 0 10px', color: '#9aa4b2', fontSize: 14 }}>Live X-ray / MRI view of your hand and head with labeled structures. Video is processed on your device and never uploaded. Educational illustration, not a medical tool.</p>
+      <p style={{ margin: '0 0 10px', color: '#9aa4b2', fontSize: 14 }}>Live camera-based anatomy learning overlay. Tracking aligns educational 3D-style structures to visible landmarks; it does not create diagnostic MRI images.</p>
       <button onClick={() => { setError(''); setRunning((r) => !r); }} style={{ ...btn(true), flex: 'none', width: '100%', marginBottom: 10, fontWeight: 600 }}>{running ? 'Stop camera' : 'Start camera'}</button>
       <div style={{ background: '#000', borderRadius: 10, minHeight: 240, display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', marginBottom: 10 }}>
         {!running && <p style={{ color: '#9aa4b2', textAlign: 'center', padding: 24 }}>{error || 'Tap “Start camera”, allow access, and show your hand.'}</p>}
