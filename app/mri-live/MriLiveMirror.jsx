@@ -14,6 +14,7 @@ const JAW_R = [377,400,378,379,365,397,288,361];
 const lerp = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
+// Smoothing: follows fast moves, calms jitter (this is what removes flicker).
 function smooth(prev, next, k) {
   if (!prev || prev.length !== next.length) return next;
   return next.map((p, i) => {
@@ -64,11 +65,14 @@ function drawHand(c, P, o, st, A, W) {
     c.lineTo(b.x - nx * sb, b.y - ny * sb); c.lineTo(a.x - nx * sa, a.y - ny * sa); c.closePath(); c.fill(); c.stroke();
     for (const [p, rr] of [[a, ra * 1.15], [b, rb * 1.15]]) { c.beginPath(); c.arc(p.x, p.y, rr, 0, 7); c.fill(); c.stroke(); }
   };
+  // forearm (radius + ulna) and carpals
   const back = { x: P[0].x + (P[0].x - P[9].x) * 0.95, y: P[0].y + (P[0].y - P[9].y) * 0.95 };
   const fl = Math.hypot(P[9].x - P[0].x, P[9].y - P[0].y) || 1, px = -(P[9].y - P[0].y) / fl, py = (P[9].x - P[0].x) / fl;
   for (const s of [-1, 1]) bone({ x: P[0].x + px * r * 1.4 * s, y: P[0].y + py * r * 1.4 * s }, { x: back.x + px * r * 1.6 * s, y: back.y + py * r * 1.6 * s }, r * 0.9, r * 1.1);
   [[5, .14], [9, .16], [13, .14], [17, .12], [2, .3]].forEach(([i, t]) => { const p = lerp(P[0], P[i], t); c.beginPath(); c.arc(p.x, p.y, r * 0.95, 0, 7); c.fill(); c.stroke(); });
+  // thumb
   bone(P[1], P[2], r * 0.95, r * 0.9); bone(P[2], P[3], r * 0.85, r * 0.75); bone(P[3], P[4], r * 0.75, r * 0.6);
+  // fingers
   [[5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16], [17, 18, 19, 20]].forEach(([m, p, d, t], k) => {
     const f = k === 3 ? 0.82 : 1;
     bone(lerp(P[0], P[m], 0.3), P[m], r * 0.9 * f, r * 0.9 * f);
@@ -106,7 +110,9 @@ function drawFace(c, P, o, st, A, W) {
     c.closePath();
   };
   const Ell = (lx, ly, rx, ry) => EP(L(lx, ly), rx * kx, ry * ky);
+  const inset = (i, t) => lerp(P[i], P[1], t);
   c.save(); setStyle(c, st, A, W);
+
   if (o.outline) {
     c.globalAlpha = A * 0.8; c.beginPath();
     OVAL.forEach((i, k) => (k ? c.lineTo(P[i].x, P[i].y) : c.moveTo(P[i].x, P[i].y))); c.closePath(); c.stroke(); c.globalAlpha = A;
@@ -117,9 +123,12 @@ function drawFace(c, P, o, st, A, W) {
     const inn = [P[234], ...JAW_L, ...JAW_R, P[454]].map((p) => lerp(p, P[1], 0.2));
     c.beginPath(); out.forEach((p, k) => (k ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y)));
     inn.reverse().forEach((p) => c.lineTo(p.x, p.y)); c.closePath(); c.fill(); c.stroke();
+    // orbits
     const eyes = [lerp(P[33], P[133], 0.5), lerp(P[263], P[362], 0.5)], rO = fw * 0.115 * o.size;
     eyes.forEach((e) => { c.beginPath(); c.arc(e.x, e.y, rO, 0, 7); c.stroke(); });
+    // nasal aperture
     EP(lerp(P[168], P[1], 0.62), fw * 0.05, fw * 0.075); c.stroke();
+    // teeth that follow the real mouth
     const m = lerp(P[61], P[291], 0.5), mw = dist(P[61], P[291]), tw = mw / 9, th = fw * 0.07;
     for (let i = 0; i < 8; i++) {
       const base = lerp(P[61], P[291], 0.14 + 0.72 * ((i + 0.5) / 8));
@@ -146,6 +155,7 @@ function drawFace(c, P, o, st, A, W) {
       Ell(h * 0.43, -0.1, 0.12, 0.09); c.fillStyle = st.brain[2]; c.fill();
       c.restore();
     }
+    // brainstem + cerebellum hint
     Ell(0, -0.02, 0.07, 0.09); c.fillStyle = st.brain[2]; c.fill(); c.stroke();
   }
   if (o.eyes) {
@@ -183,13 +193,14 @@ export default function AnatomyMirror() {
     let alive = true, raf, stream, hand, face;
     const v = videoRef.current, c = canvasRef.current, ctx = c.getContext('2d');
     const S = { hands: {}, face: null, lastT: -1, fps: 0, n: 0, t0: performance.now() };
+
     const loop = () => {
       if (!alive) return;
       raf = requestAnimationFrame(loop);
       const W = v.videoWidth, H = v.videoHeight; if (!W) return;
       if (c.width !== W) { c.width = W; c.height = H; }
       const op = opt.current, now = performance.now(), st = LOOKS[op.look];
-      if (v.currentTime !== S.lastT) {
+      if (v.currentTime !== S.lastT) {           // detect only on new camera frames
         S.lastT = v.currentTime;
         const hr = hand.detectForVideo(v, now), fr = face.detectForVideo(v, now);
         hr.landmarks.forEach((lm, i) => {
@@ -205,6 +216,7 @@ export default function AnatomyMirror() {
       }
       ctx.save(); ctx.translate(W, 0); ctx.scale(-1, 1);
       ctx.filter = `brightness(${op.bright}) ${st.base}`; ctx.drawImage(v, 0, 0, W, H); ctx.restore(); ctx.filter = 'none';
+      // hold the last pose briefly, then fade, so brief detection drops never flicker
       const fade = (t) => Math.max(0, Math.min(1, 1 - (now - t - 200) / 250));
       const A0 = op.look === 'solid' ? 1 - op.through * 0.85 : 1;
       if (S.face) { const f = fade(S.face.seen); if (f > 0) drawFace(ctx, S.face.pts, op, st, A0 * f, W); }
@@ -215,23 +227,64 @@ export default function AnatomyMirror() {
         ctx.font = '14px monospace'; ctx.fillText(`${S.fps} fps · hands ${Object.keys(S.hands).length}`, 10, 20);
       }
     };
+
     (async () => {
+      const T = (p, ms, what) => new Promise((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error(what + ' timed out')), ms);
+        Promise.resolve(p).then(
+          (value) => { clearTimeout(timer); resolve(value); },
+          (err) => { clearTimeout(timer); reject(err); }
+        );
+      });
+      // Bound every asset probe so a stalled HEAD request cannot block startup.
+      const has = async (u) => {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 7000);
+        try {
+          const response = await fetch(u, { method: 'HEAD', signal: controller.signal, cache: 'no-store' });
+          return response.ok;
+        } catch {
+          return false;
+        } finally {
+          clearTimeout(timer);
+        }
+      };
       try {
-        setStatus('Loading tracking models…');
-        const { FilesetResolver, HandLandmarker, FaceLandmarker } = await import('@mediapipe/tasks-vision');
-        const fs = await FilesetResolver.forVisionTasks(WASM);
-        const make = (delegate) => Promise.all([
-          HandLandmarker.createFromOptions(fs, { baseOptions: { modelAssetPath: HAND_MODEL, delegate }, runningMode: 'VIDEO', numHands: 2 }),
-          FaceLandmarker.createFromOptions(fs, { baseOptions: { modelAssetPath: FACE_MODEL, delegate }, runningMode: 'VIDEO', numFaces: 1 }),
-        ]);
-        try { [hand, face] = await make('GPU'); } catch { [hand, face] = await make('CPU'); }
+        setStatus('Starting camera…');
         stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
         if (!alive) { stream.getTracks().forEach((t) => t.stop()); return; }
-        v.srcObject = stream; await v.play(); setStatus(''); loop();
+        v.srcObject = stream; await v.play();
+        setStatus('Loading tracking engine…');
+        const { FilesetResolver, HandLandmarker, FaceLandmarker } = await import('@mediapipe/tasks-vision');
+        setStatus('Checking tracking files…');
+        const localPaths = [
+          '/mediapipe/models/hand_landmarker.task',
+          '/mediapipe/models/face_landmarker.task',
+          '/mediapipe/wasm/vision_wasm_internal.js',
+          '/mediapipe/wasm/vision_wasm_internal.wasm',
+        ];
+        const localChecks = await Promise.all(localPaths.map(has));
+        const local = localChecks.every(Boolean);
+        const wasm = local ? '/mediapipe/wasm' : WASM;
+        const hm = local ? localPaths[0] : HAND_MODEL;
+        const fm = local ? localPaths[1] : FACE_MODEL;
+        if (!local) setStatus('Using hosted tracking files…');
+        const fs = await T(FilesetResolver.forVisionTasks(wasm), 30000, 'Loading engine');
+        const make = async (delegate) => {
+          setStatus('Loading hand model…');
+          const h = await T(HandLandmarker.createFromOptions(fs, { baseOptions: { modelAssetPath: hm, delegate }, runningMode: 'VIDEO', numHands: 2 }), 40000, 'Hand model');
+          setStatus('Loading face model…');
+          const f = await T(FaceLandmarker.createFromOptions(fs, { baseOptions: { modelAssetPath: fm, delegate }, runningMode: 'VIDEO', numFaces: 1 }), 40000, 'Face model');
+          return [h, f];
+        };
+        try { [hand, face] = await make('GPU'); } catch (e1) { setStatus('Retrying in compatibility mode…'); [hand, face] = await make('CPU'); }
+        if (!alive) return;
+        setStatus(''); loop();
       } catch (e) {
-        setError('Could not start. Allow camera access, use HTTPS, and check your connection.'); setStatus(''); setRunning(false);
+        setError('Could not start: ' + (e && e.message ? e.message : e)); setStatus(''); setRunning(false);
       }
     })();
+
     return () => {
       alive = false; cancelAnimationFrame(raf);
       if (stream) stream.getTracks().forEach((t) => t.stop());
