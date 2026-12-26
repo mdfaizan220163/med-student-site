@@ -913,12 +913,12 @@ export default function AnatomyMirror() {
             <h3>LAYERS</h3>
             <div className="am-two">
               <Check o={o} set={set} k="skull" label="Skull" hint={m && !m.head ? 'model required' : ''} />
-              <Check o={o} set={set} k="brain" label="Brain" hint={m && !m.head ? 'schematic' : ''} />
+              <Check o={o} set={set} k="brain" label="Brain" hint={m && !m.head ? 'head.glb missing' : ''} />
               <Check o={o} set={set} k="eyes" label="Eyes" hint={m && !m.head ? 'schematic' : ''} />
-              <Check o={o} set={set} k="muscles" label="Facial muscles" hint={m && !m.head ? 'needs model' : ''} />
+              <Check o={o} set={set} k="muscles" label="Facial muscles" hint={m && !m.head ? 'head.glb missing' : ''} />
               <Check o={o} set={set} k="outline" label="Head outline" />
-              <Check o={o} set={set} k="hands" label="Hand bones" hint={m && !m.hand ? 'model required' : ''} />
-              <Check o={o} set={set} k="upper" label="Upper body" hint={m && !m.upper ? 'needs model' : ''} />
+              <Check o={o} set={set} k="hands" label="Hand bones" hint={m && !m.hand ? 'hand.glb missing' : ''} />
+              <Check o={o} set={set} k="upper" label="Upper body" hint={m && !m.upper ? 'upper_body.glb missing' : ''} />
               <Check o={o} set={set} k="labels" label="Show labels" />
             </div>
           </div>
