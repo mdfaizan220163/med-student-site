@@ -11,7 +11,7 @@
 //   public/models/anatomy/{head,hand,upper_body}.glb   <- licensed models you supply (optional but recommended)
 //   public/mediapipe/...                                <- self-hosted tracking files (recommended)
 //
-// Without the .glb files the tool falls back to a clearly labelled SCHEMATIC (not anatomically accurate).
+// Without compatible .glb files the tool shows camera/tracking only; it does not draw substitute anatomy.
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -895,7 +895,7 @@ export default function AnatomyMirror() {
             {running && status && <div className="am-ph">{status}</div>}
           </div>
           {info && info.lost ? <div className="am-warn">No face, hand or body detected. Face the camera, improve the lighting and step back.</div> : null}
-          {m && !m.head && !m.hand ? <div className="am-warn">3D anatomy models are not installed in /models/anatomy/. Live tracking can run, but no anatomical overlay will be drawn until licensed head.glb and hand.glb assets are added.</div> : null}
+          {m && (!m.head || !m.hand || !m.upper) ? <div className="am-warn"><strong>3D model assets missing or incompatible:</strong> {[!m.head ? 'head.glb (recognised skull/brain/eye meshes)' : null, !m.hand ? 'hand.glb (separately named phalanx/metacarpal/carpal meshes)' : null, !m.upper ? 'upper_body.glb (optional)' : null].filter(Boolean).join(' · ')}. Camera tracking can continue, but missing anatomy is not drawn or simulated.</div> : null}
           {info && info.noGL ? <div className="am-warn">WebGL is unavailable on this device, so 3D models cannot be drawn.</div> : null}
         </div>
 
