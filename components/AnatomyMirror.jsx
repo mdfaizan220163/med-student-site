@@ -743,14 +743,9 @@ export default function AnatomyMirror() {
       if (G.upper) { const on = have3 && op.upper && poseOn; G.upper.group.visible = on; if (on) poseUpper(G.upper, S.pose.pts.map(sp), S.pose.vis); }
       if (have3) renderer.render(scene, cam);
 
-      /* ---- overlay: outline, labels, schematic fallback ---- */
+      /* ---- overlay: real 3D models only; never substitute a drawn anatomy illustration ---- */
       lctx.clearRect(0, 0, W, H); G.hits = [];
-      const st = LOOKS[op.look], A0 = op.look === 'solid' ? 1 - op.transp * 0.85 : 1; let schematic = false;
-      if (faceOn) {
-        if (G.head) { if (op.outline) drawOutline(lctx, mir(S.face.pts, W), W); }
-        else { schematic = true; drawFace(lctx, mir(S.face.pts, W), op, st, A0, W); }
-      } else if (away && !G.head && (op.skull || op.brain)) { schematic = true; drawBack(lctx, mir(S.pose.pts, W), S.pose.vis, op, st, A0, W); }
-      if (!G.hand && op.hands) Object.values(S.hands).forEach((h) => { if (now - h.seen < 300) { schematic = true; drawHand(lctx, mir(h.pts, W), op, st, A0, W); } });
+      if (faceOn && G.head && op.outline) drawOutline(lctx, mir(S.face.pts, W), W);
 
       if (have3 && op.labels) {
         const cap = { skull: 9, brain: 6, eyes: 3, muscles: 6, hand: 7, upper: 5 }, cnt = {}, seen = {}, groups = { head: [], hand: [], upper: [] };
@@ -770,7 +765,6 @@ export default function AnatomyMirror() {
         lctx.fillStyle = '#0f0';
         [...(S.face ? S.face.pts : []), ...(S.pose ? S.pose.pts : []), ...Object.values(S.hands).flatMap((h) => h.pts)].forEach((p) => lctx.fillRect(W - p.x - 1, p.y - 1, 3, 3));
       }
-      if (schematic) { lctx.fillStyle = '#f1d28a'; lctx.font = `${Math.max(12, W / 70)}px system-ui`; lctx.textAlign = 'left'; lctx.fillText('SCHEMATIC FALLBACK: not anatomically accurate. Add 3D models for real anatomy.', 10, 20); }
 
       /* ---- info panel (4 Hz) ---- */
       if (now - S.infoT > 250) {
@@ -883,7 +877,7 @@ export default function AnatomyMirror() {
     <section className="am">
       <style>{CSS}</style>
       <h2>Anatomy Mirror</h2>
-      <p className="am-muted">Educational AR: generic 3D anatomy pinned to your tracked face, hands and shoulders. This is a simulated overlay, not an X-ray, MRI or diagnostic tool. The camera cannot see inside your body. Video is processed on your device and never uploaded.</p>
+      <p className="am-muted">Educational camera tracking for anatomy study. Licensed 3D anatomical models are required for the bone and organ overlay; without them, this page shows your camera and tracking data only. This is not an X-ray, MRI or diagnostic tool. Video is processed on your device and never uploaded.</p>
       <div className="am-top-row">
         <button className="am-btn on" onClick={running ? stop : start}>{running ? 'Stop camera' : 'Start camera'}</button>
         {running && info ? <span className="am-muted">{info.fps} fps · {info.dim} · {info.delegate || '…'}</span> : null}
@@ -901,7 +895,7 @@ export default function AnatomyMirror() {
             {running && status && <div className="am-ph">{status}</div>}
           </div>
           {info && info.lost ? <div className="am-warn">No face, hand or body detected. Face the camera, improve the lighting and step back.</div> : null}
-          {m && !m.head && !m.hand ? <div className="am-warn">No 3D anatomy models found in /models/anatomy/. Showing a clearly labelled schematic only. Add licensed models (see install notes) for real anatomy.</div> : null}
+          {m && !m.head && !m.hand ? <div className="am-warn">3D anatomy models are not installed in /models/anatomy/. Live tracking can run, but no anatomical overlay will be drawn until licensed head.glb and hand.glb assets are added.</div> : null}
           {info && info.noGL ? <div className="am-warn">WebGL is unavailable on this device, so 3D models cannot be drawn.</div> : null}
         </div>
 
@@ -918,12 +912,12 @@ export default function AnatomyMirror() {
           <div className="am-panel">
             <h3>LAYERS</h3>
             <div className="am-two">
-              <Check o={o} set={set} k="skull" label="Skull" hint={m && !m.head ? 'schematic' : ''} />
+              <Check o={o} set={set} k="skull" label="Skull" hint={m && !m.head ? 'model required' : ''} />
               <Check o={o} set={set} k="brain" label="Brain" hint={m && !m.head ? 'schematic' : ''} />
               <Check o={o} set={set} k="eyes" label="Eyes" hint={m && !m.head ? 'schematic' : ''} />
               <Check o={o} set={set} k="muscles" label="Facial muscles" hint={m && !m.head ? 'needs model' : ''} />
               <Check o={o} set={set} k="outline" label="Head outline" />
-              <Check o={o} set={set} k="hands" label="Hand bones" hint={m && !m.hand ? 'schematic' : ''} />
+              <Check o={o} set={set} k="hands" label="Hand bones" hint={m && !m.hand ? 'model required' : ''} />
               <Check o={o} set={set} k="upper" label="Upper body" hint={m && !m.upper ? 'needs model' : ''} />
               <Check o={o} set={set} k="labels" label="Show labels" />
             </div>
