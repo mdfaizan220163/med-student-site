@@ -57,15 +57,15 @@ export default function AutismSurveyPage() {
   }
 
   return (
-    <main style={{ maxWidth: 760, margin: "0 auto", padding: "32px 20px", lineHeight: 1.6 }}>
-      <h1>Autism Research Survey</h1>
+    <main style={{ maxWidth: 760, margin: "0 auto", padding: "28px 18px 56px", lineHeight: 1.65, color: "#172033", background: "#ffffff", fontSize: 16 }}>
+      <h1 style={{ color: "#14213d", fontSize: "clamp(28px, 5vw, 36px)", lineHeight: 1.2, marginBottom: 14 }}>Autism Research Survey</h1>
       <p>
         This voluntary questionnaire explores awareness of early signs, screening,
         assessment and support related to autism. An email address is required to
         submit a response. Please do not include names, dates of birth, contact
         details, addresses, photographs or other information that could identify a child or family.
       </p>
-      <p><strong>Please answer all 15 questions.</strong> Select one option for each question.</p>
+      <p style={{ color: "#334155", fontWeight: 600, margin: "18px 0" }}>Please answer all 15 questions. Select one option for each question.</p>
       <form onSubmit={submit}>
         <section style={{ margin: "22px 0" }}>
           <label htmlFor="survey-email" style={{ display: "block", fontWeight: 700, marginBottom: 6 }}>Email address (required)</label>
@@ -81,18 +81,18 @@ export default function AutismSurveyPage() {
             placeholder="Enter your email address"
             style={{ width: "100%", boxSizing: "border-box", padding: 12, border: "1px solid #999", borderRadius: 8, font: "inherit" }}
           />
-          <small>Your browser may suggest an email address saved on your device. You can also type it manually.</small>
+          <small style={{ display: "block", color: "#475569", marginTop: 6 }}>Your browser may suggest an email address saved on your device. You can also type it manually.</small>
         </section>
         {questions.map((item, index) => (
           <fieldset key={index} style={{ border: 0, borderBottom: "1px solid #9998", padding: "0 0 18px", margin: "22px 0" }}>
-            <legend style={{ fontWeight: 700, marginBottom: 8 }}>{item.question}</legend>
+            <legend style={{ fontWeight: 700, marginBottom: 10, color: "#14213d", fontSize: 17, lineHeight: 1.5 }}>{item.question}</legend>
             {item.options.map((option) => (
               <label key={option} style={{ display: "flex", alignItems: "flex-start", gap: 10, padding: "7px 0" }}>
                 <input type="radio" name={`question-${index + 1}`} value={option}
                   checked={answers[index] === option}
                   onChange={() => setAnswers((current) => ({ ...current, [index]: option }))}
                   required style={{ marginTop: 5 }} />
-                <span>{option}</span>
+                <span style={{ color: "#243247", lineHeight: 1.5 }}>{option}</span>
               </label>
             ))}
           </fieldset>
@@ -104,7 +104,7 @@ export default function AutismSurveyPage() {
             maxLength={5000} rows={7}
             placeholder="For example: developmental milestones, observed signs, assessment findings, or follow-up. Remove all identifying details."
             style={{ width: "100%", boxSizing: "border-box", padding: 12, border: "1px solid #999", borderRadius: 8, font: "inherit" }} />
-          <small>Do not submit patient-identifying information or confidential clinical records. Only share anonymised information with appropriate permission.</small>
+          <small style={{ display: "block", color: "#475569", marginTop: 8 }}>Do not submit patient-identifying information or confidential clinical records. Only share anonymised information with appropriate permission.</small>
         </section>
         <label style={{ display: "flex", alignItems: "flex-start", gap: 10, margin: "20px 0" }}>
           <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} required />
@@ -114,8 +114,8 @@ export default function AutismSurveyPage() {
           style={{ padding: "12px 22px", borderRadius: 8, cursor: "pointer" }}>
           {saving ? "Saving..." : "Submit response"}
         </button>
-        <p aria-live="polite" role="status">{status}</p>
-        <p>{Object.keys(answers).length} of 15 questions answered.</p>
+        <p aria-live="polite" role="status" style={{ color: status.toLowerCase().includes("saved") ? "#166534" : "#9f1239", fontWeight: 600, marginTop: 16 }}>{status}</p>
+        <p style={{ color: "#334155", fontWeight: 600 }}>{Object.keys(answers).length} of 15 questions answered.</p>
       </form>
     </main>
   );
