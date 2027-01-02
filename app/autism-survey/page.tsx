@@ -60,11 +60,7 @@ export default function AutismSurveyPage() {
     <main style={{ maxWidth: 760, margin: "0 auto", padding: "20px 18px 56px", lineHeight: 1.65, color: "#172033", background: "#ffffff", fontSize: 16 }}>
       <nav aria-label="Social media" style={{ display: "flex", justifyContent: "flex-end", alignItems: "center", gap: 14, marginBottom: 18 }}>
         <a href="https://www.instagram.com/flar.orc.067/" target="_blank" rel="noopener noreferrer" aria-label="Instagram: @flar.orc.067" title="Instagram @flar.orc.067" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 3, color: "#243247", textDecoration: "none", fontSize: 11, fontWeight: 600 }}>
-          <svg viewBox="0 0 24 24" width="25" height="25" fill="none" aria-hidden="true">
-            <rect x="3" y="3" width="18" height="18" rx="5.2" stroke="#fff" strokeWidth="2.1"/>
-            <circle cx="12" cy="12" r="4.25" stroke="#fff" strokeWidth="2.1"/>
-            <circle cx="17.65" cy="6.45" r="1.3" fill="#fff"/>
-          </svg>
+          <img src="https://cdn.simpleicons.org/instagram/ffffff" alt="" width="25" height="25" style={{ display: "block" }} />
           <span>flar.orc.067</span>
         </a>
         <a href="https://youtube.com/@medicosfaizan?si=mJtIox6vGB0olF5h" target="_blank" rel="noopener noreferrer" aria-label="YouTube: @medicosfaizan" title="YouTube @medicosfaizan" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 42, height: 42, borderRadius: 12, color: "#fff", background: "#FF0033", boxShadow: "0 2px 6px #0002" }}>
