@@ -27,9 +27,9 @@ export async function POST(request: Request) {
     }
 
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
     if (!url || !serviceKey) {
-      return NextResponse.json({ error: "Survey storage is not configured yet. Please try again later." }, { status: 503 });
+      return NextResponse.json({ error: "Survey storage is not configured. The database table or Supabase environment variables may be missing." }, { status: 503 });
     }
 
     const supabase = createClient(url, serviceKey, {
