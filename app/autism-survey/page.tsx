@@ -57,7 +57,21 @@ export default function AutismSurveyPage() {
   }
 
   return (
-    <main style={{ maxWidth: 760, margin: "0 auto", padding: "28px 18px 56px", lineHeight: 1.65, color: "#172033", background: "#ffffff", fontSize: 16 }}>
+    <main style={{ maxWidth: 760, margin: "0 auto", padding: "20px 18px 56px", lineHeight: 1.65, color: "#172033", background: "#ffffff", fontSize: 16 }}>
+      <nav aria-label="Social media" style={{ display: "flex", justifyContent: "flex-end", alignItems: "center", gap: 14, marginBottom: 18 }}>
+        <a href="https://www.instagram.com/flar.orc.067/" target="_blank" rel="noopener noreferrer" aria-label="Instagram: @flar.orc.067" title="Instagram @flar.orc.067" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 42, height: 42, borderRadius: 12, color: "#fff", background: "radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285AEB 90%)", boxShadow: "0 2px 6px #0002" }}>
+          <svg viewBox="0 0 24 24" width="25" height="25" fill="none" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="5" stroke="currentColor" strokeWidth="2"/>
+            <circle cx="12" cy="12" r="4.2" stroke="currentColor" strokeWidth="2"/>
+            <circle cx="17.6" cy="6.7" r="1.2" fill="currentColor"/>
+          </svg>
+        </a>
+        <a href="https://youtube.com/@medicosfaizan?si=mJtIox6vGB0olF5h" target="_blank" rel="noopener noreferrer" aria-label="YouTube: @medicosfaizan" title="YouTube @medicosfaizan" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 42, height: 42, borderRadius: 12, color: "#fff", background: "#FF0033", boxShadow: "0 2px 6px #0002" }}>
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true">
+            <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4L15.8 12l-6.2 3.6Z"/>
+          </svg>
+        </a>
+      </nav>
       <h1 style={{ color: "#14213d", fontSize: "clamp(28px, 5vw, 36px)", lineHeight: 1.2, marginBottom: 14 }}>Autism Research Survey</h1>
       <p>
         This voluntary questionnaire explores awareness of early signs, screening,
