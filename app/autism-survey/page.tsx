@@ -60,7 +60,13 @@ export default function AutismSurveyPage() {
     <main style={{ maxWidth: 760, margin: "0 auto", padding: "20px 18px 56px", lineHeight: 1.65, color: "#172033", background: "#ffffff", fontSize: 16 }}>
       <nav aria-label="Social media" style={{ display: "flex", justifyContent: "flex-end", alignItems: "center", gap: 14, marginBottom: 18 }}>
         <a href="https://www.instagram.com/flar.orc.067/" target="_blank" rel="noopener noreferrer" aria-label="Instagram: @flar.orc.067" title="Instagram @flar.orc.067" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 3, color: "#243247", textDecoration: "none", fontSize: 11, fontWeight: 600 }}>
-          <img src="https://cdn.simpleicons.org/instagram/ffffff" alt="" width="25" height="25" style={{ display: "block" }} />
+          <svg viewBox="0 0 24 24" width="25" height="25" aria-hidden="true" style={{ display: "block" }}>
+            <defs><linearGradient id="instagram-brand-gradient" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stopColor="#feda75"/><stop offset="35%" stopColor="#fa7e1e"/><stop offset="65%" stopColor="#d62976"/><stop offset="100%" stopColor="#4f5bd5"/></linearGradient></defs>
+            <rect x="1" y="1" width="22" height="22" rx="6" fill="url(#instagram-brand-gradient)"/>
+            <rect x="5.2" y="5.2" width="13.6" height="13.6" rx="4" fill="none" stroke="#fff" strokeWidth="1.8"/>
+            <circle cx="12" cy="12" r="3.25" fill="none" stroke="#fff" strokeWidth="1.8"/>
+            <circle cx="16.7" cy="7.4" r="1.05" fill="#fff"/>
+          </svg>
           <span>flar.orc.067</span>
         </a>
         <a href="https://youtube.com/@medicosfaizan?si=mJtIox6vGB0olF5h" target="_blank" rel="noopener noreferrer" aria-label="YouTube: @medicosfaizan" title="YouTube @medicosfaizan" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 42, height: 42, borderRadius: 12, color: "#fff", background: "#FF0033", boxShadow: "0 2px 6px #0002" }}>
