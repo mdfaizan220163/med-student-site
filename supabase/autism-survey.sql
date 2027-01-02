@@ -28,3 +28,13 @@ alter table public.autism_survey_responses enable row level security;
 
 -- No public SELECT/UPDATE/DELETE policies are created.
 -- Server inserts use SUPABASE_SERVICE_ROLE_KEY, which must stay server-side.
+
+
+-- Allow anonymous survey submissions through the publishable/anon key.
+-- INSERT only: submitted responses cannot be read publicly.
+drop policy if exists "Allow survey submissions" on public.autism_survey_responses;
+create policy "Allow survey submissions"
+on public.autism_survey_responses
+for insert
+to anon, authenticated
+with check (email is not null and length(trim(email)) > 3 and consent = true and answers is not null);
