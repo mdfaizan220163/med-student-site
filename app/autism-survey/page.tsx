@@ -61,9 +61,9 @@ export default function AutismSurveyPage() {
       <nav aria-label="Social media" style={{ display: "flex", justifyContent: "flex-end", alignItems: "center", gap: 14, marginBottom: 18 }}>
         <a href="https://www.instagram.com/flar.orc.067/" target="_blank" rel="noopener noreferrer" aria-label="Instagram: @flar.orc.067" title="Instagram @flar.orc.067" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 3, color: "#243247", textDecoration: "none", fontSize: 11, fontWeight: 600 }}>
           <svg viewBox="0 0 24 24" width="25" height="25" fill="none" aria-hidden="true">
-            <rect x="3" y="3" width="18" height="18" rx="5" stroke="currentColor" strokeWidth="2"/>
-            <circle cx="12" cy="12" r="4.2" stroke="currentColor" strokeWidth="2"/>
-            <circle cx="17.6" cy="6.7" r="1.2" fill="currentColor"/>
+            <rect x="3" y="3" width="18" height="18" rx="5.2" stroke="#fff" strokeWidth="2.1"/>
+            <circle cx="12" cy="12" r="4.25" stroke="#fff" strokeWidth="2.1"/>
+            <circle cx="17.65" cy="6.45" r="1.3" fill="#fff"/>
           </svg>
           <span>flar.orc.067</span>
         </a>
