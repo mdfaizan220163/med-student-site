@@ -2,15 +2,131 @@
 
 import { useState } from "react";
 
-const choices = [
-  "Wait until age 3",
-  "Screen, check hearing and refer for developmental assessment",
-  "Reassure the mother",
-  "Start medication",
+const questions = [
+  {
+    question: "1. Which of the following may be an early sign of autism in a young child?",
+    options: [
+      "Not consistently responding to their name",
+      "Having a fever",
+      "Learning to walk",
+      "Getting hungry before meals",
+    ],
+  },
+  {
+    question: "2. At what age is autism-specific screening commonly recommended during routine paediatric care in the United States?",
+    options: ["At 6 and 12 years", "At 18 and 24 months", "Only after 5 years", "Only when a child starts school"],
+  },
+  {
+    question: "3. A toddler rarely points to share interest or show objects. What is this most closely related to?",
+    options: ["Joint attention", "Fine motor strength", "Toilet training", "Sleep regulation"],
+  },
+  {
+    question: "4. Which communication pattern may be seen in some autistic children?",
+    options: [
+      "Delayed or atypical development of spoken and non-spoken communication",
+      "Always having an unusually large vocabulary",
+      "Losing the ability to hear all sounds",
+      "Speaking fluently in every social situation",
+    ],
+  },
+  {
+    question: "5. Which behaviour can be associated with restricted or repetitive patterns?",
+    options: [
+      "Repetitive movements or strong preference for routines",
+      "Occasional sneezing",
+      "Feeling thirsty after exercise",
+      "Temporary tiredness after play",
+    ],
+  },
+  {
+    question: "6. Does every autistic child have intellectual disability?",
+    options: ["Yes, always", "No, intellectual abilities vary", "Only boys do", "Only children who do not speak do"],
+  },
+  {
+    question: "7. What is the best response when a child shows developmental differences that may suggest autism?",
+    options: [
+      "Wait several years without assessment",
+      "Discuss concerns, assess development and arrange appropriate referral",
+      "Start medication without evaluation",
+      "Ignore concerns if the child is physically healthy",
+    ],
+  },
+  {
+    question: "8. Why may a hearing assessment be important when a child has delayed speech or does not respond to their name?",
+    options: [
+      "Hearing differences can contribute to communication difficulties and should be considered",
+      "It confirms autism by itself",
+      "It replaces developmental assessment",
+      "It is never relevant",
+    ],
+  },
+  {
+    question: "9. Which statement about the causes of autism is most accurate?",
+    options: [
+      "Autism has complex causes involving genetic and environmental factors",
+      "Autism is caused by poor parenting",
+      "One specific food causes all autism",
+      "Autism is caused by vaccines",
+    ],
+  },
+  {
+    question: "10. Is there one blood test or brain scan that can independently diagnose autism?",
+    options: [
+      "Yes, one routine blood test",
+      "Yes, one standard brain scan",
+      "No, diagnosis is based on developmental history and clinical assessment",
+      "Yes, a hearing test alone",
+    ],
+  },
+  {
+    question: "11. Which professional approach is helpful when evaluating possible autism?",
+    options: [
+      "A comprehensive developmental assessment using information from caregivers and observation",
+      "Diagnosis based only on one online quiz",
+      "Diagnosis based only on appearance",
+      "No assessment is needed",
+    ],
+  },
+  {
+    question: "12. Why is early identification important?",
+    options: [
+      "It can help children and families access timely, appropriate support",
+      "It guarantees that all traits disappear",
+      "It means every child needs the same treatment",
+      "It removes the need for family support",
+    ],
+  },
+  {
+    question: "13. Which support may help an autistic child, depending on their individual needs?",
+    options: [
+      "Individualised communication, developmental and educational support",
+      "The same intervention for every child",
+      "Avoiding all social interaction",
+      "Punishment for repetitive behaviours",
+    ],
+  },
+  {
+    question: "14. What is an appropriate way for healthcare professionals to communicate with parents who raise developmental concerns?",
+    options: [
+      "Listen respectfully, explain findings clearly and discuss next steps",
+      "Blame the parents",
+      "Dismiss concerns without assessment",
+      "Promise a definite outcome before evaluation",
+    ],
+  },
+  {
+    question: "15. Which statement best reflects a neurodiversity-informed approach to autism?",
+    options: [
+      "Respect the person's differences while addressing support needs and barriers",
+      "Assume every autistic person has identical strengths and needs",
+      "Focus only on making the person appear non-autistic",
+      "Exclude autistic people from decisions about their support",
+    ],
+  },
 ];
 
 export default function AutismSurveyPage() {
-  const [answer, setAnswer] = useState("");
+  const [answers, setAnswers] = useState<Record<number, string>>({});
   const [caseHistory, setCaseHistory] = useState("");
   const [consent, setConsent] = useState(false);
   const [status, setStatus] = useState("");
@@ -18,18 +134,22 @@ export default function AutismSurveyPage() {
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (Object.keys(answers).length !== questions.length) {
+      setStatus("Please answer all 15 questions before submitting.");
+      return;
+    }
     setSaving(true);
     setStatus("");
     try {
       const response = await fetch("/api/autism-survey", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ answer, caseHistory, consent }),
+        body: JSON.stringify({ answers, caseHistory, consent }),
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Could not save response.");
-      setStatus("Thank you. Your response has been saved.");
-      setAnswer("");
+      setStatus("Thank you. Your 15 answers have been saved.");
+      setAnswers({});
       setCaseHistory("");
       setConsent(false);
     } catch (error) {
@@ -40,40 +160,42 @@ export default function AutismSurveyPage() {
   }
 
   return (
-    <main style={{ maxWidth: 680, margin: "0 auto", padding: "32px 20px", lineHeight: 1.6 }}>
+    <main style={{ maxWidth: 760, margin: "0 auto", padding: "32px 20px", lineHeight: 1.6 }}>
       <h1>Autism Research Survey</h1>
       <p>
-        This voluntary survey collects responses for research. No email address
-        is requested. Please do not include names, dates of birth, contact
-        details, addresses, photographs, or other information that could
-        identify a child or family.
+        This voluntary questionnaire explores awareness of early signs, screening,
+        assessment and support related to autism. No email address is requested.
+        Please do not include names, dates of birth, contact details, addresses,
+        photographs or other information that could identify a child or family.
       </p>
+      <p><strong>Please answer all 15 questions.</strong> Select one option for each question.</p>
       <form onSubmit={submit}>
-        <fieldset style={{ border: 0, padding: 0, margin: "24px 0" }}>
-          <legend style={{ fontWeight: 700 }}>
-            An 18-month-old does not point or respond to their name. What would you do?
-          </legend>
-          {choices.map((choice) => (
-            <label key={choice} style={{ display: "flex", gap: 10, padding: "9px 0" }}>
-              <input
-                type="radio"
-                name="answer"
-                value={choice}
-                checked={answer === choice}
-                onChange={() => setAnswer(choice)}
-                required
-              />
-              {choice}
-            </label>
-          ))}
-        </fieldset>
+        {questions.map((item, index) => (
+          <fieldset key={index} style={{ border: 0, borderBottom: "1px solid #9998", padding: "0 0 18px", margin: "22px 0" }}>
+            <legend style={{ fontWeight: 700, marginBottom: 8 }}>{item.question}</legend>
+            {item.options.map((option) => (
+              <label key={option} style={{ display: "flex", alignItems: "flex-start", gap: 10, padding: "7px 0" }}>
+                <input
+                  type="radio"
+                  name={`question-${index + 1}`}
+                  value={option}
+                  checked={answers[index] === option}
+                  onChange={() => setAnswers((current) => ({ ...current, [index]: option }))}
+                  required
+                  style={{ marginTop: 5 }}
+                />
+                <span>{option}</span>
+              </label>
+            ))}
+          </fieldset>
+        ))}
 
         <section style={{ margin: "26px 0" }}>
           <h2 style={{ fontSize: 20 }}>Share a case history (optional)</h2>
           <p>
-            If you have an autism-related case history or relevant clinical
-            observation you are authorised to share, you may describe it here.
-            This section can be left blank.
+            If you are authorised to share an anonymised autism-related case
+            history or clinical observation, you may describe it here. This
+            section can be left blank.
           </p>
           <textarea
             value={caseHistory}
@@ -81,14 +203,7 @@ export default function AutismSurveyPage() {
             maxLength={5000}
             rows={7}
             placeholder="For example: developmental milestones, observed signs, assessment findings, or follow-up. Remove all identifying details."
-            style={{
-              width: "100%",
-              boxSizing: "border-box",
-              padding: 12,
-              border: "1px solid #999",
-              borderRadius: 8,
-              font: "inherit",
-            }}
+            style={{ width: "100%", boxSizing: "border-box", padding: 12, border: "1px solid #999", borderRadius: 8, font: "inherit" }}
           />
           <small>
             Do not submit patient-identifying information or confidential clinical
@@ -97,20 +212,16 @@ export default function AutismSurveyPage() {
         </section>
 
         <label style={{ display: "flex", alignItems: "flex-start", gap: 10, margin: "20px 0" }}>
-          <input
-            type="checkbox"
-            checked={consent}
-            onChange={(event) => setConsent(event.target.checked)}
-            required
-          />
+          <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} required />
           I have read the information above and agree to submit this response for research.
         </label>
 
-        <button type="submit" disabled={!answer || !consent || saving}
+        <button type="submit" disabled={Object.keys(answers).length !== questions.length || !consent || saving}
           style={{ padding: "12px 22px", borderRadius: 8, cursor: "pointer" }}>
           {saving ? "Saving..." : "Submit response"}
         </button>
-        {status && <p role="status" aria-live="polite">{status}</p>}
+        <p aria-live="polite" role="status">{status}</p>
+        <p>{Object.keys(answers).length} of 15 questions answered.</p>
       </form>
     </main>
   );
